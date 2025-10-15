@@ -230,7 +230,9 @@ class MatchmakerGame {
     
     let correctCount = 0;
     let totalCorrect = match.practices.filter(p => p.correct).length;
+    let wrongCount = 0;
     
+    // Check each dropped item
     droppedItems.forEach(item => {
       const index = parseInt(item.dataset.index);
       const isCorrect = match.practices[index].correct;
@@ -239,51 +241,133 @@ class MatchmakerGame {
         correctCount++;
         item.classList.add('border-success', 'bg-success', 'bg-opacity-10');
       } else {
+        wrongCount++;
         item.classList.add('border-danger', 'bg-danger', 'bg-opacity-10');
       }
     });
     
-    // Show explanations
-    const explanations = droppedItems.map(item => {
-      const index = parseInt(item.dataset.index);
-      const practice = match.practices[index];
-      return `
-        <div class="alert ${practice.correct ? 'alert-success' : 'alert-danger'}">
-          <strong>${practice.text}:</strong> ${practice.explanation}
-        </div>
-      `;
-    }).join('');
+    // Check if user got everything right
+    const isPerfect = correctCount === totalCorrect && wrongCount === 0;
     
+    if (isPerfect) {
+      // Show success popup for perfect match
+      this.showSuccessPopup(correctCount, totalCorrect);
+    } else {
+      // Show wrong answer feedback with correct answers
+      this.showWrongAnswerFeedback(correctCount, totalCorrect, wrongCount, match);
+    }
+  }
+  
+  showSuccessPopup(correctCount, totalCorrect) {
+    const container = document.getElementById('matchmakerGameContainer');
     const score = Math.round((correctCount / totalCorrect) * 100);
     this.score += score;
     
-    showToast(`Match complete! Score: ${score} points`, score >= 80 ? 'success' : 'info');
+    // Show success popup with smooth animation
+    const successHTML = `
+      <div class="position-fixed top-50 start-50 translate-middle" style="z-index: 9999; animation: fadeInScale 0.3s ease-out;">
+        <div class="card shadow-lg border-0" style="min-width: 400px; transform: scale(0.9); animation: popIn 0.4s ease-out forwards;">
+          <div class="card-body text-center p-4">
+            <div class="display-1 text-success mb-3" style="animation: bounceIn 0.6s ease-out 0.2s both;">
+              <i class="bi bi-check-circle-fill"></i>
+            </div>
+            <h3 class="text-success mb-3" style="animation: slideInUp 0.5s ease-out 0.3s both;">Perfect Match!</h3>
+            <p class="lead mb-3" style="animation: slideInUp 0.5s ease-out 0.4s both;">You got all ${correctCount} correct practices!</p>
+            <div class="badge bg-success fs-6 mb-3" style="animation: slideInUp 0.5s ease-out 0.5s both;">+${score} points</div>
+            <div class="progress mt-3" style="height: 4px; animation: slideInUp 0.5s ease-out 0.6s both;">
+              <div class="progress-bar bg-success" style="width: 0%; animation: progressFill 2s ease-out 0.8s forwards;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
     
-    // Show results
+    container.insertAdjacentHTML('beforeend', successHTML);
+    
+    showToast(`Perfect! +${score} points`, 'success');
+    
+    // Auto-advance after 2.5 seconds
     setTimeout(() => {
-      this.showMatchResults(correctCount, totalCorrect, explanations);
-    }, 1000);
+      this.nextMatch();
+    }, 2500);
   }
   
-  showMatchResults(correctCount, totalCorrect, explanations) {
+  showWrongAnswerFeedback(correctCount, totalCorrect, wrongCount, match) {
     const container = document.getElementById('matchmakerGameContainer');
-    const resultsHTML = `
-      <div class="alert alert-success mt-3 mb-3">
-        <h6><i class="bi bi-check-circle me-2"></i>Match Results</h6>
-        <p class="mb-0">You matched ${correctCount} out of ${totalCorrect} correct practices (${Math.round((correctCount / totalCorrect) * 100)}%)</p>
+    const score = Math.round((correctCount / totalCorrect) * 100);
+    this.score += score;
+    
+    // Show wrong answer popup with smooth animation
+    const wrongHTML = `
+      <div class="position-fixed top-50 start-50 translate-middle" style="z-index: 9999; animation: fadeInScale 0.3s ease-out;">
+        <div class="card shadow-lg border-0" style="min-width: 500px; transform: scale(0.9); animation: popIn 0.4s ease-out forwards;">
+          <div class="card-body text-center p-4">
+            <div class="display-1 text-warning mb-3" style="animation: shakeIn 0.6s ease-out 0.2s both;">
+              <i class="bi bi-exclamation-triangle-fill"></i>
+            </div>
+            <h3 class="text-warning mb-3" style="animation: slideInUp 0.5s ease-out 0.3s both;">Not Quite Right</h3>
+            <p class="lead mb-3" style="animation: slideInUp 0.5s ease-out 0.4s both;">You got ${correctCount} out of ${totalCorrect} correct</p>
+            <div class="badge bg-warning fs-6 mb-3" style="animation: slideInUp 0.5s ease-out 0.5s both;">+${score} points</div>
+            <div class="progress mt-3" style="height: 4px; animation: slideInUp 0.5s ease-out 0.6s both;">
+              <div class="progress-bar bg-warning" style="width: 0%; animation: progressFill 1.5s ease-out 0.8s forwards;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+    
+    container.insertAdjacentHTML('beforeend', wrongHTML);
+    
+    showToast(`Got ${correctCount}/${totalCorrect} correct (+${score} points)`, 'warning');
+    
+    // Show correct answers after 2 seconds
+    setTimeout(() => {
+      this.showCorrectAnswers(match);
+    }, 2000);
+  }
+  
+  showCorrectAnswers(match) {
+    const container = document.getElementById('matchmakerGameContainer');
+    
+    // Clear the popup with fade out
+    const popup = container.querySelector('.position-fixed');
+    if (popup) {
+      popup.style.animation = 'fadeOut 0.3s ease-out forwards';
+      setTimeout(() => popup.remove(), 300);
+    }
+    
+    // Show correct answers with smooth animation
+    const correctAnswers = match.practices.filter(p => p.correct);
+    const explanations = correctAnswers.map((practice, index) => `
+      <div class="alert alert-success" style="animation: slideInLeft 0.5s ease-out ${index * 0.1}s both;">
+        <strong>${practice.text}:</strong> ${practice.explanation}
+      </div>
+    `).join('');
+    
+    const answersHTML = `
+      <div class="alert alert-info mt-3 mb-3" style="animation: slideInDown 0.5s ease-out 0.2s both;">
+        <h6><i class="bi bi-lightbulb me-2"></i>Correct Answers for ${match.appliance}</h6>
+        <p class="mb-0">Here are the energy-saving practices that match this appliance:</p>
       </div>
       <div class="mb-4">
         ${explanations}
       </div>
-      <div class="text-center mt-3">
-        <button class="btn btn-primary btn-lg" onclick="matchmakerGame.nextMatch()">
-          <i class="bi bi-arrow-right me-2"></i>Next Match
-        </button>
+      <div class="text-center mt-3" style="animation: slideInUp 0.5s ease-out 0.8s both;">
+        <div class="progress" style="height: 6px; width: 200px; margin: 0 auto;">
+          <div class="progress-bar bg-primary" style="width: 0%; animation: progressFill 2s ease-out 1s forwards;"></div>
+        </div>
+        <p class="mt-2 text-muted">Moving to next question...</p>
       </div>
     `;
     
-    container.insertAdjacentHTML('beforeend', resultsHTML);
+    container.insertAdjacentHTML('beforeend', answersHTML);
+    
+    // Auto-advance after 3.5 seconds
+    setTimeout(() => {
+      this.nextMatch();
+    }, 3500);
   }
+  
   
   skipMatch() {
     this.nextMatch();

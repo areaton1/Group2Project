@@ -135,14 +135,23 @@ export function calculateFootprint(inputs) {
     total += breakdown.waste; // This will be negative (reduction)
   }
   
-  // Round to 2 decimal places
-  total = Math.round(total * 100) / 100;
+  // If this looks like a monthly total (< 900kg), annualize it
+  const monthlyTotal = total;
+  const annualTotalRaw = monthlyTotal < 900 ? monthlyTotal * 12 : monthlyTotal;
+
+  // Round to 2 decimals (do rounding AFTER annualizing)
+  const totalAnnual = Math.round(annualTotalRaw * 100) / 100;
+
   Object.keys(breakdown).forEach(key => {
     breakdown[key] = Math.round(breakdown[key] * 100) / 100;
   });
-  
+
   return {
-    total,
+    total: totalAnnual,          // <- single source of truth, always ANNUAL
+    totals: {
+      monthly: Math.round(monthlyTotal * 100) / 100,
+      annual: totalAnnual
+    },
     breakdown,
     tips: generateTips(breakdown, inputs)
   };

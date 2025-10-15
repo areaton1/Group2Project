@@ -403,26 +403,105 @@
 
             <!-- Step 4: Results -->
             <div class="step-content d-none" id="step4">
-              <div class="card results-card">
-                <div class="card-header text-center">
-                  <h5 class="mb-0">
-                    <i class="bi bi-graph-up-arrow me-2"></i>Your Carbon Footprint
-                  </h5>
-                </div>
-                <div class="card-body text-center">
-                  <div class="co2-display mb-4" id="totalCO2">0 kg CO₂</div>
-                  
-                  <div class="row mb-4">
-                    <div class="col-12">
-                      <div id="breakdownChart" class="chart-container"></div>
+              <div class="card border-0 shadow-lg">
+                <div class="card-body p-5">
+                  <!-- Main Score -->
+                  <div class="text-center mb-5">
+                    <h2 class="display-4 fw-bold text-success mb-2" data-bind="score">0 kg CO₂/year</h2>
+                    <p class="lead text-muted">Your Annual Carbon Footprint</p>
+                  </div>
+
+                  <!-- Score Badge -->
+                  <div class="text-center mb-5">
+                    <div class="d-inline-block p-4 rounded-4 shadow-sm" id="scoreBadge" style="background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%); border: 2px solid #3b82f6;">
+                      <div class="d-flex align-items-center">
+                        <i class="bi bi-check-circle text-info fs-2 me-3"></i>
+                        <div class="text-start">
+                          <div class="fw-bold text-dark fs-5">Your Score: <span data-bind="score">0 kg CO₂/year</span></div>
+                          <div class="text-muted">You fall in the <strong id="rangeLabel">Good</strong> range</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Simple Range Indicator -->
+                  <div class="mb-5">
+                    <h5 class="text-center mb-4">Carbon Footprint Scale</h5>
+                    <div class="ranges-container">
+                      <div class="range-item completed mb-3 p-3 rounded-3 shadow-sm" style="background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%); border: 2px solid #22c55e;">
+                        <div class="d-flex align-items-center">
+                          <div class="me-3 d-flex align-items-center justify-content-center rounded-circle" style="width: 40px; height: 40px; background: #22c55e;">
+                            <i class="bi bi-check-circle-fill text-white"></i>
+                          </div>
+                          <div class="flex-grow-1">
+                            <div class="fw-bold text-dark fs-5">Excellent</div>
+                            <div class="text-muted mb-1">Very low carbon footprint</div>
+                            <div class="badge text-white px-3 py-2" style="background: #22c55e;">0 - 2,000 kg CO₂/year</div>
+                          </div>
+                        </div>
+                      </div>
+                      
+                      <div class="range-item active mb-3 p-3 rounded-3 shadow-sm" style="background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); border: 2px solid #f59e0b; box-shadow: 0 8px 25px rgba(245, 158, 11, 0.3);">
+                        <div class="d-flex align-items-center">
+                          <div class="me-3 d-flex align-items-center justify-content-center rounded-circle" style="width: 40px; height: 40px; background: #3b82f6;">
+                            <i class="bi bi-check-circle text-white"></i>
+                          </div>
+                          <div class="flex-grow-1">
+                            <div class="fw-bold text-dark fs-5">Good</div>
+                            <div class="text-muted mb-1">Below average footprint</div>
+                            <div class="badge text-white px-3 py-2" style="background: #3b82f6;">2,000 - 4,000 kg CO₂/year</div>
+                          </div>
+                        </div>
+                      </div>
+                      
+                      <div class="range-item upcoming mb-3 p-3 rounded-3 shadow-sm" style="background: #ffffff; border: 2px solid #e5e7eb;">
+                        <div class="d-flex align-items-center">
+                          <div class="me-3 d-flex align-items-center justify-content-center rounded-circle" style="width: 40px; height: 40px; background: #6b7280;">
+                            <i class="bi bi-exclamation-triangle text-white"></i>
+                          </div>
+                          <div class="flex-grow-1">
+                            <div class="fw-bold text-dark fs-5">Average</div>
+                            <div class="text-muted mb-1">Typical footprint</div>
+                            <div class="badge text-white px-3 py-2" style="background: #6b7280;">4,000 - 6,000 kg CO₂/year</div>
+                          </div>
+                        </div>
+                      </div>
+                      
+                      <div class="range-item upcoming mb-3 p-3 rounded-3 shadow-sm" style="background: #ffffff; border: 2px solid #e5e7eb;">
+                        <div class="d-flex align-items-center">
+                          <div class="me-3 d-flex align-items-center justify-content-center rounded-circle" style="width: 40px; height: 40px; background: #6b7280;">
+                            <i class="bi bi-exclamation-circle text-white"></i>
+                          </div>
+                          <div class="flex-grow-1">
+                            <div class="fw-bold text-dark fs-5">High</div>
+                            <div class="text-muted mb-1">Above average footprint</div>
+                            <div class="badge text-white px-3 py-2" style="background: #6b7280;">6,000 - 8,000 kg CO₂/year</div>
+                          </div>
+                        </div>
+                      </div>
+                      
+                      <div class="range-item upcoming mb-3 p-3 rounded-3 shadow-sm" style="background: #ffffff; border: 2px solid #e5e7eb;">
+                        <div class="d-flex align-items-center">
+                          <div class="me-3 d-flex align-items-center justify-content-center rounded-circle" style="width: 40px; height: 40px; background: #6b7280;">
+                            <i class="bi bi-x-circle text-white"></i>
+                          </div>
+                          <div class="flex-grow-1">
+                            <div class="fw-bold text-dark fs-5">Very High</div>
+                            <div class="text-muted mb-1">Very high footprint</div>
+                            <div class="badge text-white px-3 py-2" style="background: #6b7280;">8,000+ kg CO₂/year</div>
+                          </div>
+                        </div>
+                      </div>
                     </div>
                   </div>
                   
+                  <!-- Tips Section -->
                   <div class="row" id="tipsContainer">
                     <!-- Tips will be loaded here -->
                   </div>
                   
-                  <div class="mt-4">
+                  <!-- Action Buttons -->
+                  <div class="text-center mt-5">
                     <button type="button" class="btn btn-success btn-lg me-3" id="saveResults">
                       <i class="bi bi-save me-2"></i>Save Results
                     </button>

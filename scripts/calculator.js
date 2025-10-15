@@ -13,6 +13,17 @@ class Calculator {
     this.init();
   }
   
+  formatAnnual(kg) {
+    const n = Number(kg || 0);
+    const rounded = Math.round(n); // use 0 decimals; change if you want
+    return `${rounded.toLocaleString('en-US')} kg CO₂/year`;
+  }
+
+  renderScore(total) {
+    const txt = this.formatAnnual(total);
+    document.querySelectorAll('[data-bind="score"]').forEach(el => { el.textContent = txt; });
+  }
+  
   init() {
     this.setupEventListeners();
     this.updateStepDisplay();
@@ -246,6 +257,9 @@ class Calculator {
       // Calculate footprint
       this.calculation = calculateFootprint(inputs);
       
+      // ✅ Render actual score value from calculation
+      this.renderScore(this.calculation.total);
+      
       // Display results
       this.displayResults();
       
@@ -263,108 +277,109 @@ class Calculator {
   displayResults() {
     if (!this.calculation) return;
     
-    // Update total CO2 display
-    const totalCO2Element = document.getElementById('totalCO2');
-    if (totalCO2Element) {
-      totalCO2Element.textContent = formatCO2(this.calculation.total);
-    }
+    // Update total in BOTH places from a single call
+    this.renderScore(this.calculation.total);
     
-    // Create breakdown chart
-    this.createBreakdownChart();
+    // Update ranges display
+    this.updateRangesDisplay();
     
     // Display tips
     this.displayTips();
   }
   
-  createBreakdownChart() {
-    const chartContainer = document.getElementById('breakdownChart');
-    if (!chartContainer || !this.calculation) return;
-    
-    const breakdown = this.calculation.breakdown;
-    const total = this.calculation.total;
-    
-    // Create donut chart using SVG
-    const size = 200;
-    const radius = size / 2 - 10;
-    const centerX = size / 2;
-    const centerY = size / 2;
-    
-    let cumulativePercentage = 0;
-    const colors = [
-      '#00a870', // brand-green
-      '#00897b', // teal
-      '#d9f2ea', // mint
-      '#28a745', // success
-      '#17a2b8', // info
-      '#ffc107', // warning
-      '#dc3545'  // danger
+  updateRangesDisplay() {
+    if (!this.calculation) return;
+    const annualTotal = Number(this.calculation.total || 0);
+
+
+    // Define ranges
+    const BUCKETS = [
+      { min: 0,    max: 2000,  label: 'Excellent', color: 'success',  icon: 'bi-check-circle-fill' },
+      { min: 2000, max: 4000,  label: 'Good',      color: 'info',     icon: 'bi-check-circle' },
+      { min: 4000, max: 6000,  label: 'Average',   color: 'warning',  icon: 'bi-exclamation-triangle' },
+      { min: 6000, max: 8000,  label: 'High',      color: 'danger',   icon: 'bi-exclamation-circle' },
+      { min: 8000, max: Infinity, label: 'Very High', color: 'dark',  icon: 'bi-x-circle' },
     ];
-    
-    const categories = [
-      { key: 'electricity', label: 'Electricity', color: colors[0] },
-      { key: 'heating', label: 'Heating', color: colors[1] },
-      { key: 'transportation', label: 'Transportation', color: colors[2] },
-      { key: 'flights', label: 'Flights', color: colors[3] },
-      { key: 'transit', label: 'Public Transit', color: colors[4] },
-      { key: 'diet', label: 'Diet', color: colors[5] },
-      { key: 'waste', label: 'Waste/Recycling', color: colors[6] }
-    ];
-    
-    const paths = categories.map((category, index) => {
-      const value = Math.abs(breakdown[category.key] || 0);
-      const percentage = total > 0 ? (value / total) * 100 : 0;
+
+    const idx = BUCKETS.findIndex(b => annualTotal >= b.min && annualTotal < b.max);
+    const bucket = BUCKETS[Math.max(0, idx)];
+
+    // Update score badge
+    const scoreBadge = document.getElementById('scoreBadge');
+    const rangeLabel = document.getElementById('rangeLabel');
+    if (scoreBadge) {
+      const icon = scoreBadge.querySelector('i');
+      if (icon) {
+        icon.className = `bi ${bucket.icon} text-${bucket.color} fs-2 me-3`;
+      }
+    }
+    if (rangeLabel) {
+      rangeLabel.textContent = bucket.label;
+    }
+
+    // Update range items
+    const rangeItems = document.querySelectorAll('.range-item');
+    rangeItems.forEach((item, i) => {
+      const bucket = BUCKETS[i];
+      if (!bucket) return;
       
-      if (percentage === 0) return null;
+      const state = i < idx ? 'completed' : i === idx ? 'active' : 'upcoming';
+      const label = bucket.max === Infinity
+        ? `${bucket.min.toLocaleString()}+ kg CO₂/year`
+        : `${bucket.min.toLocaleString()} – ${bucket.max.toLocaleString()} kg CO₂/year`;
       
-      const startAngle = (cumulativePercentage / 100) * 2 * Math.PI - Math.PI / 2;
-      const endAngle = ((cumulativePercentage + percentage) / 100) * 2 * Math.PI - Math.PI / 2;
+      // Update classes and styles
+      item.className = `range-item ${state} mb-3 p-3 rounded-3 shadow-sm`;
       
-      const x1 = centerX + radius * Math.cos(startAngle);
-      const y1 = centerY + radius * Math.sin(startAngle);
-      const x2 = centerX + radius * Math.cos(endAngle);
-      const y2 = centerY + radius * Math.sin(endAngle);
+      if (state === 'completed') {
+        item.style.cssText = 'background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%); border: 2px solid #22c55e;';
+      } else if (state === 'active') {
+        item.style.cssText = 'background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); border: 2px solid #f59e0b; box-shadow: 0 8px 25px rgba(245, 158, 11, 0.3);';
+      } else {
+        item.style.cssText = 'background: #ffffff; border: 2px solid #e5e7eb;';
+      }
       
-      const largeArcFlag = percentage > 50 ? 1 : 0;
+      // Update icon
+      const indicator = item.querySelector('.me-3');
+      if (indicator) {
+        const bgColor = state === 'completed' ? '#22c55e' : state === 'active' ? '#3b82f6' : '#6b7280';
+        indicator.style.cssText = `width: 40px; height: 40px; background: ${bgColor};`;
+        indicator.innerHTML = `<i class="bi ${bucket.icon} text-white"></i>`;
+      }
       
-      const pathData = [
-        `M ${centerX} ${centerY}`,
-        `L ${x1} ${y1}`,
-        `A ${radius} ${radius} 0 ${largeArcFlag} 1 ${x2} ${y2}`,
-        'Z'
-      ].join(' ');
-      
-      cumulativePercentage += percentage;
-      
-      return {
-        path: pathData,
-        color: category.color,
-        label: category.label,
-        value: value,
-        percentage: percentage
-      };
-    }).filter(Boolean);
-    
-    const svg = `
-      <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" class="mx-auto">
-        ${paths.map(p => `<path d="${p.path}" fill="${p.color}" stroke="white" stroke-width="2"/>`).join('')}
-        <text x="${centerX}" y="${centerY}" text-anchor="middle" dominant-baseline="middle" 
-              class="h5 fw-bold" fill="#0f172a">${formatCO2(total)}</text>
-      </svg>
-    `;
-    
-    chartContainer.innerHTML = svg;
-    
-    // Create legend
-    const legend = document.createElement('div');
-    legend.className = 'chart-legend mt-3';
-    legend.innerHTML = paths.map(p => `
-      <div class="legend-item">
-        <div class="legend-color" style="background-color: ${p.color}"></div>
-        <span class="small">${p.label}: ${formatCO2(p.value)} (${p.percentage.toFixed(1)}%)</span>
-      </div>
-    `).join('');
-    
-    chartContainer.appendChild(legend);
+      // Update content
+      const content = item.querySelector('.flex-grow-1');
+      if (content) {
+        const description = bucket.label === 'Excellent' ? 'Very low carbon footprint' :
+                          bucket.label === 'Good' ? 'Below average footprint' :
+                          bucket.label === 'Average' ? 'Typical footprint' :
+                          bucket.label === 'High' ? 'Above average footprint' : 'Very high footprint';
+        
+        const badgeClass = state === 'completed' ? 'success' : state === 'active' ? 'info' : 'secondary';
+        
+        // Clear any existing content first
+        content.innerHTML = '';
+        
+        // Create the content elements
+        const title = document.createElement('div');
+        title.className = 'fw-bold text-dark fs-5';
+        title.textContent = bucket.label;
+        
+        const desc = document.createElement('div');
+        desc.className = 'text-muted mb-1';
+        desc.textContent = description;
+        
+        const badge = document.createElement('div');
+        badge.className = `badge text-white px-3 py-2`;
+        badge.style.backgroundColor = 
+          (state === 'completed') ? '#22c55e' : (state === 'active') ? '#3b82f6' : '#6b7280';
+        badge.textContent = label;
+        
+        content.appendChild(title);
+        content.appendChild(desc);
+        content.appendChild(badge);
+      }
+    });
   }
   
   displayTips() {
@@ -485,14 +500,11 @@ class Calculator {
     this.updateNavigationButtons();
     
     // Clear results
-    const totalCO2Element = document.getElementById('totalCO2');
-    if (totalCO2Element) {
-      totalCO2Element.textContent = '0 kg CO₂';
-    }
+    this.renderScore(0);
     
-    const chartContainer = document.getElementById('breakdownChart');
-    if (chartContainer) {
-      chartContainer.innerHTML = '';
+    const rangesContainer = document.getElementById('carbonRanges');
+    if (rangesContainer) {
+      rangesContainer.innerHTML = '';
     }
     
     const tipsContainer = document.getElementById('tipsContainer');

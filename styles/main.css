@@ -1,5 +1,116 @@
 /* Main CSS - Bootstrap overrides and custom styles */
 
+/* Game Animation Keyframes */
+@keyframes fadeInScale {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes popIn {
+  from {
+    transform: scale(0.9);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes bounceIn {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  50% {
+    transform: scale(1.1);
+  }
+  80% {
+    transform: scale(0.9);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes shakeIn {
+  0% {
+    transform: translateX(-10px);
+    opacity: 0;
+  }
+  25% {
+    transform: translateX(10px);
+  }
+  50% {
+    transform: translateX(-5px);
+  }
+  75% {
+    transform: translateX(5px);
+  }
+  100% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slideInUp {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slideInDown {
+  from {
+    transform: translateY(-20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slideInLeft {
+  from {
+    transform: translateX(-30px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes progressFill {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+@keyframes fadeOut {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.9);
+  }
+}
+
 /* Global Styles */
 body {
   font-family: var(--font-family);
@@ -2319,4 +2430,135 @@ body.dark-mode .stat-value {
   flex-direction: column;
   justify-content: center;
   height: 100%;
+}
+
+/* Carbon Footprint Ranges Styles */
+.ranges-container {
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.ranges-scale {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.range-item {
+  display: flex;
+  align-items: center;
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  border: 2px solid transparent;
+  background: white;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.range-item.completed {
+  background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+  border-color: #28a745;
+}
+
+.range-item.active {
+  background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+  border-color: #ffc107;
+  box-shadow: 0 4px 12px rgba(255, 193, 7, 0.3);
+  transform: scale(1.02);
+}
+
+.range-item.upcoming {
+  background: #f8f9fa;
+  border-color: #dee2e6;
+  opacity: 0.7;
+}
+
+.range-indicator {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 1rem;
+  flex-shrink: 0;
+}
+
+.range-item.completed .range-indicator {
+  background: #28a745;
+  color: white;
+}
+
+.range-item.active .range-indicator {
+  background: #ffc107;
+  color: #212529;
+}
+
+.range-item.upcoming .range-indicator {
+  background: #6c757d;
+  color: white;
+}
+
+.range-content {
+  flex: 1;
+}
+
+.range-label {
+  font-weight: 600;
+  font-size: 1rem;
+  margin-bottom: 0.25rem;
+}
+
+.range-description {
+  font-size: 0.875rem;
+  color: #6c757d;
+  margin-bottom: 0.25rem;
+}
+
+.range-values {
+  font-size: 0.75rem;
+  color: #495057;
+  font-weight: 500;
+}
+
+.user-position {
+  padding: 1rem;
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  border-radius: 0.5rem;
+  border: 1px solid #dee2e6;
+}
+
+/* Dark mode adjustments */
+body.dark-mode .range-item {
+  background: var(--dark-card-bg);
+  border-color: var(--dark-border);
+}
+
+body.dark-mode .range-item.completed {
+  background: linear-gradient(135deg, rgba(40, 167, 69, 0.2) 0%, rgba(40, 167, 69, 0.1) 100%);
+  border-color: #28a745;
+}
+
+body.dark-mode .range-item.active {
+  background: linear-gradient(135deg, rgba(255, 193, 7, 0.2) 0%, rgba(255, 193, 7, 0.1) 100%);
+  border-color: #ffc107;
+}
+
+body.dark-mode .range-item.upcoming {
+  background: var(--dark-bg);
+  border-color: var(--dark-border);
+  opacity: 0.6;
+}
+
+body.dark-mode .range-description {
+  color: var(--dark-text-muted);
+}
+
+body.dark-mode .range-values {
+  color: var(--dark-text);
+}
+
+body.dark-mode .user-position {
+  background: linear-gradient(135deg, var(--dark-card-bg) 0%, var(--dark-bg) 100%);
+  border-color: var(--dark-border);
 }
