@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Learn - EcoQuest</title>
+    <meta name="description" content="Learn about energy efficiency, renewable energy, and sustainable practices. Educational content aligned with SDG 7." />
+    
+    <!-- Bootstrap CSS -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+      crossorigin="anonymous"
+    />
+    
+    <!-- Bootstrap Icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
+    />
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="./styles/theme.css" />
+    <link rel="stylesheet" href="./styles/main.css" />
+  </head>
+  <body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+      <div class="container">
+        <a class="navbar-brand fw-bold" href="index.html">
+          <i class="bi bi-leaf-fill text-success me-2"></i>EcoQuest
+        </a>
+        
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarNav"
+          aria-controls="navbarNav"
+          aria-expanded="false"
+          aria-label="Toggle navigation"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav me-auto">
+            <li class="nav-item">
+              <a class="nav-link" href="index.html">Home</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link active" href="learn.html">Learn</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="calculator.html">Calculator</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="games.html">Games</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="leaderboard.html">Leaderboard</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="resources.html">Resources</a>
+            </li>
+          </ul>
+          
+          <ul class="navbar-nav">
+            <li class="nav-item" id="profileNav" style="display: none;">
+              <a class="nav-link" href="profile.html">
+                <i class="bi bi-person-circle me-1"></i>
+                <span id="userDisplayName">Profile</span>
+              </a>
+            </li>
+            <li class="nav-item" id="authNav">
+              <a class="nav-link" href="auth.html">
+                <i class="bi bi-box-arrow-in-right me-1"></i>Sign In
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container py-4">
+      <!-- Header -->
+      <div class="row mb-5">
+        <div class="col-lg-8 mx-auto text-center">
+          <h1 class="display-4 fw-bold text-success mb-3">
+            <i class="bi bi-book-fill me-3"></i>Learn About Energy
+          </h1>
+          <p class="lead text-muted">
+            Discover science-backed ways to reduce your energy consumption and contribute to 
+            UN Sustainable Development Goal 7: Affordable and Clean Energy.
+          </p>
+        </div>
+      </div>
+
+      <!-- Quick Tips -->
+      <section class="mb-5">
+        <div class="row">
+          <div class="col-lg-8 mx-auto text-center mb-4">
+            <h2 class="section-title">Quick Energy-Saving Tips</h2>
+            <p class="lead text-muted">
+              Start with these simple actions that make an immediate difference.
+            </p>
+          </div>
+        </div>
+        
+        <div class="row g-4">
+          <div class="col-md-6 col-lg-3">
+            <div class="card card-eco h-100 text-center">
+              <div class="card-body">
+                <div class="display-4 text-success mb-3">
+                  <i class="bi bi-power"></i>
+                </div>
+                <h6 class="card-title">Switch Off</h6>
+                <p class="card-text small text-muted">
+                  Turn off lights and electronics when not in use. Use smart power strips to eliminate phantom loads.
+                </p>
+                <div class="badge bg-success">Saves 10-15% energy</div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="col-md-6 col-lg-3">
+            <div class="card card-eco h-100 text-center">
+              <div class="card-body">
+                <div class="display-4 text-success mb-3">
+                  <i class="bi bi-thermometer"></i>
+                </div>
+                <h6 class="card-title">Adjust Thermostat</h6>
+                <p class="card-text small text-muted">
+                  Lower heating by 2°F in winter, raise cooling by 2°F in summer. Use programmable thermostats.
+                </p>
+                <div class="badge bg-success">Saves 6-8% energy</div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="col-md-6 col-lg-3">
+            <div class="card card-eco h-100 text-center">
+              <div class="card-body">
+                <div class="display-4 text-success mb-3">
+                  <i class="bi bi-lightbulb"></i>
+                </div>
+                <h6 class="card-title">Use LEDs</h6>
+                <p class="card-text small text-muted">
+                  Replace incandescent bulbs with LED bulbs. They use 80% less energy and last 25 times longer.
+                </p>
+                <div class="badge bg-success">Saves 80% energy</div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="col-md-6 col-lg-3">
+            <div class="card card-eco h-100 text-center">
+              <div class="card-body">
+                <div class="display-4 text-success mb-3">
+                  <i class="bi bi-sun"></i>
+                </div>
+                <h6 class="card-title">Go Solar</h6>
+                <p class="text-muted small">
+                  Consider solar panels or community solar programs. Many areas offer incentives and financing.
+                </p>
+                <div class="badge bg-success">100% renewable</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Energy Categories -->
+      <section class="mb-5">
+        <div class="row">
+          <div class="col-lg-8 mx-auto text-center mb-4">
+            <h2 class="section-title">Energy-Saving Categories</h2>
+            <p class="lead text-muted">
+              Explore different areas where you can reduce energy consumption and save money.
+            </p>
+          </div>
+        </div>
+        
+        <div class="row g-4">
+          <div class="col-md-6 col-lg-4">
+            <div class="card card-eco h-100">
+              <div class="card-body">
+                <div class="d-flex align-items-start">
+                  <div class="display-6 text-success me-3">
+                    <i class="bi bi-lightbulb"></i>
+                  </div>
+                  <div>
+                    <h5 class="card-title">Lighting</h5>
+                    <p class="card-text text-muted">
+                      Optimize your lighting to reduce electricity usage and improve efficiency.
+                    </p>
+                    <ul class="list-unstyled small">
+                      <li><i class="bi bi-check text-success me-2"></i>Switch to LED bulbs</li>
+                      <li><i class="bi bi-check text-success me-2"></i>Use natural light</li>
+                      <li><i class="bi bi-check text-success me-2"></i>Install motion sensors</li>
+                      <li><i class="bi bi-check text-success me-2"></i>Turn off when not needed</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="col-md-6 col-lg-4">
+            <div class="card card-eco h-100">
+              <div class="card-body">
+                <div class="d-flex align-items-start">
+                  <div class="display-6 text-success me-3">
+                    <i class="bi bi-thermometer"></i>
+                  </div>
+                  <div>
+                    <h5 class="card-title">Heating & Cooling</h5>
+                    <p class="card-text text-muted">
+                      Maintain comfortable temperatures while minimizing energy consumption.
+                    </p>
+                    <ul class="list-unstyled small">
+                      <li><i class="bi bi-check text-success me-2"></i>Program your thermostat</li>
+                      <li><i class="bi bi-check text-success me-2"></i>Seal air leaks</li>
+                      <li><i class="bi bi-check text-success me-2"></i>Use ceiling fans</li>
+                      <li><i class="bi bi-check text-success me-2"></i>Close curtains at night</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="col-md-6 col-lg-4">
+            <div class="card card-eco h-100">
+              <div class="card-body">
+                <div class="d-flex align-items-start">
+                  <div class="display-6 text-success me-3">
+                    <i class="bi bi-washer"></i>
+                  </div>
+                  <div>
+                    <h5 class="card-title">Appliances</h5>
+                    <p class="card-text text-muted">
+                      Choose and use appliances efficiently to reduce energy consumption.
+                    </p>
+                    <ul class="list-unstyled small">
+                      <li><i class="bi bi-check text-success me-2"></i>Buy ENERGY STAR appliances</li>
+                      <li><i class="bi bi-check text-success me-2"></i>Run full loads</li>
+                      <li><i class="bi bi-check text-success me-2"></i>Use cold water for laundry</li>
+                      <li><i class="bi bi-check text-success me-2"></i>Clean filters regularly</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="col-md-6 col-lg-4">
+            <div class="card card-eco h-100">
+              <div class="card-body">
+                <div class="d-flex align-items-start">
+                  <div class="display-6 text-success me-3">
+                    <i class="bi bi-house-gear"></i>
+                  </div>
+                  <div>
+                    <h5 class="card-title">Home Envelope</h5>
+                    <p class="card-text text-muted">
+                      Improve insulation and air sealing to reduce heating and cooling needs.
+                    </p>
+                    <ul class="list-unstyled small">
+                      <li><i class="bi bi-check text-success me-2"></i>Add attic insulation</li>
+                      <li><i class="bi bi-check text-success me-2"></i>Seal windows and doors</li>
+                      <li><i class="bi bi-check text-success me-2"></i>Insulate pipes</li>
+                      <li><i class="bi bi-check text-success me-2"></i>Weatherstrip openings</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="col-md-6 col-lg-4">
+            <div class="card card-eco h-100">
+              <div class="card-body">
+                <div class="d-flex align-items-start">
+                  <div class="display-6 text-success me-3">
+                    <i class="bi bi-droplet"></i>
+                  </div>
+                  <div>
+                    <h5 class="card-title">Water Heating</h5>
+                    <p class="card-text text-muted">
+                      Reduce hot water usage and improve water heater efficiency.
+                    </p>
+                    <ul class="list-unstyled small">
+                      <li><i class="bi bi-check text-success me-2"></i>Lower water heater temperature</li>
+                      <li><i class="bi bi-check text-success me-2"></i>Install low-flow fixtures</li>
+                      <li><i class="bi bi-check text-success me-2"></i>Take shorter showers</li>
+                      <li><i class="bi bi-check text-success me-2"></i>Insulate hot water pipes</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="col-md-6 col-lg-4">
+            <div class="card card-eco h-100">
+              <div class="card-body">
+                <div class="d-flex align-items-start">
+                  <div class="display-6 text-success me-3">
+                    <i class="bi bi-sun"></i>
+                  </div>
+                  <div>
+                    <h5 class="card-title">Renewable Energy</h5>
+                    <p class="card-text text-muted">
+                      Generate clean electricity and reduce dependence on fossil fuels.
+                    </p>
+                    <ul class="list-unstyled small">
+                      <li><i class="bi bi-check text-success me-2"></i>Install solar panels</li>
+                      <li><i class="bi bi-check text-success me-2"></i>Consider wind power</li>
+                      <li><i class="bi bi-check text-success me-2"></i>Join community solar</li>
+                      <li><i class="bi bi-check text-success me-2"></i>Choose green energy plans</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SDG 7 Information -->
+      <section class="mb-5">
+        <div class="card card-eco bg-mint">
+          <div class="card-body p-5">
+            <div class="row align-items-center">
+              <div class="col-lg-8">
+                <div class="d-flex align-items-center mb-3">
+                  <div class="badge bg-success me-3" style="font-size: 1.2rem; padding: 0.5rem 1rem;">UN Goal 7</div>
+                  <h2 class="mb-0">Affordable and Clean Energy</h2>
+                </div>
+                <p class="lead mb-4">
+                  Ensure access to affordable, reliable, sustainable and modern energy for all by 2030.
+                </p>
+                <div class="row mb-4">
+                  <div class="col-md-4">
+                    <div class="text-center">
+                      <div class="h4 text-success">7.1</div>
+                      <small class="text-muted">Universal Access</small>
+                      <p class="small">Ensure universal access to affordable, reliable and modern energy services</p>
+                    </div>
+                  </div>
+                  <div class="col-md-4">
+                    <div class="text-center">
+                      <div class="h4 text-success">7.2</div>
+                      <small class="text-muted">Renewable Energy</small>
+                      <p class="small">Increase substantially the share of renewable energy in the global energy mix</p>
+                    </div>
+                  </div>
+                  <div class="col-md-4">
+                    <div class="text-center">
+                      <div class="h4 text-success">7.3</div>
+                      <small class="text-muted">Energy Efficiency</small>
+                      <p class="small">Double the global rate of improvement in energy efficiency</p>
+                    </div>
+                  </div>
+                </div>
+                <a href="resources.html#sdg7" class="btn btn-success btn-lg">
+                  <i class="bi bi-arrow-right me-2"></i>Learn More About SDG 7
+                </a>
+              </div>
+              <div class="col-lg-4 text-center">
+                <div class="display-1 text-success">
+                  <i class="bi bi-lightning-charge-fill"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Call to Action -->
+      <section class="mb-5">
+        <div class="row">
+          <div class="col-lg-8 mx-auto text-center">
+            <div class="card card-eco bg-mint">
+              <div class="card-body py-5">
+                <h3 class="text-success mb-3">Ready to Take Action?</h3>
+                <p class="lead text-muted mb-4">
+                  Calculate your carbon footprint, play educational games, and compete with others 
+                  to save energy and reduce CO₂ emissions!
+                </p>
+                <div class="d-flex flex-wrap gap-3 justify-content-center">
+                  <a href="calculator.html" class="btn btn-success btn-lg">
+                    <i class="bi bi-calculator me-2"></i>Calculate Your Impact
+                  </a>
+                  <a href="games.html" class="btn btn-outline-success btn-lg">
+                    <i class="bi bi-controller me-2"></i>Play Games
+                  </a>
+                  <a href="leaderboard.html" class="btn btn-outline-success btn-lg">
+                    <i class="bi bi-trophy me-2"></i>View Leaderboard
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="container">
+        <div class="row">
+          <div class="col-lg-4 mb-4">
+            <h5>
+              <i class="bi bi-leaf-fill me-2"></i>EcoQuest
+            </h5>
+            <p class="text-muted">
+              Learn simple, science-backed ways to cut energy use and CO₂. 
+              Supporting UN Sustainable Development Goal 7: Affordable and Clean Energy.
+            </p>
+          </div>
+          
+          <div class="col-lg-2 col-md-6 mb-4">
+            <h5>Learn</h5>
+            <ul class="list-unstyled">
+              <li><a href="learn.html" class="text-muted">Energy Tips</a></li>
+              <li><a href="calculator.html" class="text-muted">Calculator</a></li>
+              <li><a href="resources.html" class="text-muted">Resources</a></li>
+            </ul>
+          </div>
+          
+          <div class="col-lg-2 col-md-6 mb-4">
+            <h5>Compete</h5>
+            <ul class="list-unstyled">
+              <li><a href="leaderboard.html" class="text-muted">Leaderboard</a></li>
+              <li><a href="games.html" class="text-muted">Games</a></li>
+              <li><a href="profile.html" class="text-muted">Profile</a></li>
+            </ul>
+          </div>
+          
+          <div class="col-lg-2 col-md-6 mb-4">
+            <h5>About</h5>
+            <ul class="list-unstyled">
+              <li><a href="resources.html#sdg7" class="text-muted">SDG 7</a></li>
+              <li><a href="resources.html#about" class="text-muted">About Us</a></li>
+              <li><a href="auth.html" class="text-muted">Sign In</a></li>
+            </ul>
+          </div>
+          
+          <div class="col-lg-2 col-md-6 mb-4">
+            <h5>SDG 7</h5>
+            <div class="badge bg-success mb-2">UN Goal 7</div>
+            <p class="small text-muted">
+              Affordable and Clean Energy
+            </p>
+          </div>
+        </div>
+        
+        <hr class="my-4" />
+        
+        <div class="row align-items-center">
+          <div class="col-md-6">
+            <p class="mb-0 text-muted">
+              &copy; 2024 EcoQuest. Supporting sustainable energy education.
+            </p>
+          </div>
+          <div class="col-md-6 text-md-end">
+            <a href="https://www.globalgoals.org/goals/7-affordable-and-clean-energy/" 
+               target="_blank" 
+               class="text-muted text-decoration-none">
+              Learn more about SDG 7 <i class="bi bi-arrow-up-right"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+      integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+      crossorigin="anonymous"
+    ></script>
+
+    <!-- Custom JS -->
+    <script type="module" src="./scripts/main.js"></script>
+  </body>
+</html>

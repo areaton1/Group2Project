@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoQuest Debug</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .debug-section { margin: 20px 0; padding: 20px; border: 1px solid #ccc; }
+        .success { color: green; }
+        .error { color: red; }
+    </style>
+</head>
+<body>
+    <h1>EcoQuest Debug Page</h1>
+    
+    <div class="debug-section">
+        <h2>Element Detection Test</h2>
+        <div id="elementTest">Testing...</div>
+    </div>
+    
+    <div class="debug-section">
+        <h2>Console Log Test</h2>
+        <div id="consoleTest">Check browser console for logs...</div>
+    </div>
+    
+    <div class="debug-section">
+        <h2>Local Storage Test</h2>
+        <div id="storageTest">Testing localStorage...</div>
+    </div>
+    
+    <script>
+        console.log('Debug page loaded');
+        
+        // Test element detection
+        const elementTest = document.getElementById('elementTest');
+        if (elementTest) {
+            elementTest.innerHTML = '<span class="success">✓ Element detection working</span>';
+        } else {
+            elementTest.innerHTML = '<span class="error">✗ Element detection failed</span>';
+        }
+        
+        // Test localStorage
+        try {
+            localStorage.setItem('test', 'value');
+            const testValue = localStorage.getItem('test');
+            if (testValue === 'value') {
+                document.getElementById('storageTest').innerHTML = '<span class="success">✓ localStorage working</span>';
+            } else {
+                document.getElementById('storageTest').innerHTML = '<span class="error">✗ localStorage test failed</span>';
+            }
+            localStorage.removeItem('test');
+        } catch (e) {
+            document.getElementById('storageTest').innerHTML = '<span class="error">✗ localStorage error: ' + e.message + '</span>';
+        }
+        
+        // Test console
+        console.log('This is a test log message');
+        document.getElementById('consoleTest').innerHTML = '<span class="success">✓ Console logging working (check browser console)</span>';
+    </script>
+</body>
+</html>

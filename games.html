@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Games - EcoQuest</title>
+    <meta name="description" content="Play fun, educational games about energy efficiency and sustainability. Learn while you play!" />
+    
+    <!-- Bootstrap CSS -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+      crossorigin="anonymous"
+    />
+    
+    <!-- Bootstrap Icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
+    />
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="./styles/theme.css" />
+    <link rel="stylesheet" href="./styles/main.css" />
+  </head>
+  <body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+      <div class="container">
+        <a class="navbar-brand fw-bold" href="index.html">
+          <i class="bi bi-leaf-fill text-success me-2"></i>EcoQuest
+        </a>
+        
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarNav"
+          aria-controls="navbarNav"
+          aria-expanded="false"
+          aria-label="Toggle navigation"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav me-auto">
+            <li class="nav-item">
+              <a class="nav-link" href="index.html">Home</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="learn.html">Learn</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="calculator.html">Calculator</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link active" href="games.html">Games</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="leaderboard.html">Leaderboard</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="resources.html">Resources</a>
+            </li>
+          </ul>
+          
+          <ul class="navbar-nav">
+            <li class="nav-item">
+              <button class="btn btn-link nav-link" id="darkModeToggle" title="Toggle Dark Mode">
+                <i class="bi bi-moon-fill" id="darkModeIcon"></i>
+              </button>
+            </li>
+            <li class="nav-item" id="profileNav" style="display: none;">
+              <a class="nav-link" href="profile.html">
+                <i class="bi bi-person-circle me-1"></i>
+                <span id="userDisplayName">Profile</span>
+              </a>
+            </li>
+            <li class="nav-item" id="authNav">
+              <a class="nav-link" href="auth.html">
+                <i class="bi bi-box-arrow-in-right me-1"></i>Sign In
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container py-4">
+      <!-- Header -->
+      <div class="row mb-5">
+        <div class="col-lg-8 mx-auto text-center">
+          <h1 class="display-4 fw-bold text-success mb-3">
+            <i class="bi bi-controller me-3"></i>EcoQuest Games
+          </h1>
+          <p class="lead text-muted">
+            Learn about energy efficiency and sustainability through fun, interactive games. 
+            Play to earn points and compete with friends!
+          </p>
+        </div>
+      </div>
+
+      <!-- Games Grid -->
+      <div class="row g-4 mb-5">
+        <!-- Energy Trivia Blitz -->
+        <div class="col-lg-4 col-md-6">
+          <div class="card game-card h-100" id="triviaCard">
+            <div class="card-body text-center p-4">
+              <div class="game-icon mb-3">
+                <i class="bi bi-question-circle-fill"></i>
+              </div>
+              <h5 class="card-title">Energy Trivia Blitz</h5>
+              <p class="card-text text-muted">
+                Test your knowledge about renewable energy, efficiency, and sustainability 
+                in this fast-paced quiz game.
+              </p>
+              <div class="mb-3">
+                <span class="badge bg-success me-2">Educational</span>
+                <span class="badge bg-primary me-2">Timed</span>
+                <span class="badge bg-warning">Quiz</span>
+              </div>
+              <div class="mb-3">
+                <small class="text-muted">
+                  <i class="bi bi-clock me-1"></i>2-5 minutes
+                </small>
+              </div>
+              <button class="btn btn-success btn-lg w-100" onclick="startGame('trivia')">
+                <i class="bi bi-play-fill me-2"></i>Play Now
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Appliance Matchmaker -->
+        <div class="col-lg-4 col-md-6">
+          <div class="card game-card h-100" id="matchmakerCard">
+            <div class="card-body text-center p-4">
+              <div class="game-icon mb-3">
+                <i class="bi bi-arrow-left-right"></i>
+              </div>
+              <h5 class="card-title">Appliance Matchmaker</h5>
+              <p class="card-text text-muted">
+                Match energy-saving practices with the right appliances in this 
+                drag-and-drop challenge.
+              </p>
+              <div class="mb-3">
+                <span class="badge bg-info me-2">Interactive</span>
+                <span class="badge bg-primary me-2">Drag & Drop</span>
+                <span class="badge bg-warning">Matching</span>
+              </div>
+              <div class="mb-3">
+                <small class="text-muted">
+                  <i class="bi bi-clock me-1"></i>3-7 minutes
+                </small>
+              </div>
+              <button class="btn btn-success btn-lg w-100" onclick="startGame('matchmaker')">
+                <i class="bi bi-play-fill me-2"></i>Play Now
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Watt-Wise Builder -->
+        <div class="col-lg-4 col-md-6">
+          <div class="card game-card h-100" id="builderCard">
+            <div class="card-body text-center p-4">
+              <div class="game-icon mb-3">
+                <i class="bi bi-house-gear-fill"></i>
+              </div>
+              <h5 class="card-title">Watt-Wise Builder</h5>
+              <p class="card-text text-muted">
+                Design an energy-efficient home within budget constraints to 
+                maximize CO₂ savings and ROI.
+              </p>
+              <div class="mb-3">
+                <span class="badge bg-danger me-2">Strategy</span>
+                <span class="badge bg-primary me-2">Budget</span>
+                <span class="badge bg-warning">Building</span>
+              </div>
+              <div class="mb-3">
+                <small class="text-muted">
+                  <i class="bi bi-clock me-1"></i>5-10 minutes
+                </small>
+              </div>
+              <button class="btn btn-success btn-lg w-100" onclick="startGame('builder')">
+                <i class="bi bi-play-fill me-2"></i>Play Now
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- High Scores Section -->
+      <div class="row mb-5" id="highScoresSection" style="display: none;">
+        <div class="col-12">
+          <div class="card card-eco">
+            <div class="card-header">
+              <h5 class="mb-0">
+                <i class="bi bi-trophy-fill me-2"></i>Your High Scores
+              </h5>
+            </div>
+            <div class="card-body">
+              <div class="row" id="highScoresContainer">
+                <!-- High scores will be loaded here -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game Instructions -->
+      <div class="row">
+        <div class="col-lg-8 mx-auto">
+          <div class="card card-eco bg-mint">
+            <div class="card-body text-center py-4">
+              <h5 class="text-success mb-3">
+                <i class="bi bi-lightbulb me-2"></i>How to Play
+              </h5>
+              <div class="row text-start">
+                <div class="col-md-4 mb-3">
+                  <h6 class="text-success">1. Choose a Game</h6>
+                  <p class="small text-muted">
+                    Select from our three educational games, each focusing on different 
+                    aspects of energy efficiency.
+                  </p>
+                </div>
+                <div class="col-md-4 mb-3">
+                  <h6 class="text-success">2. Learn & Play</h6>
+                  <p class="small text-muted">
+                    Each game teaches real energy-saving concepts while you play. 
+                    The more you learn, the better you score!
+                  </p>
+                </div>
+                <div class="col-md-4 mb-3">
+                  <h6 class="text-success">3. Compete & Earn</h6>
+                  <p class="small text-muted">
+                    Earn points for correct answers and fast completion. 
+                    Your scores appear on the leaderboard!
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Game Modals -->
+    <!-- Trivia Game Modal -->
+    <div class="modal fade" id="triviaModal" tabindex="-1" aria-labelledby="triviaModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="triviaModalLabel">
+              <i class="bi bi-question-circle-fill me-2"></i>Energy Trivia Blitz
+            </h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body" id="triviaGameContainer">
+            <!-- Trivia game will be loaded here -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Matchmaker Game Modal -->
+    <div class="modal fade" id="matchmakerModal" tabindex="-1" aria-labelledby="matchmakerModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="matchmakerModalLabel">
+              <i class="bi bi-arrow-left-right me-2"></i>Appliance Matchmaker
+            </h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body" id="matchmakerGameContainer">
+            <!-- Matchmaker game will be loaded here -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Builder Game Modal -->
+    <div class="modal fade" id="builderModal" tabindex="-1" aria-labelledby="builderModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="builderModalLabel">
+              <i class="bi bi-house-gear-fill me-2"></i>Watt-Wise Builder
+            </h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body" id="builderGameContainer">
+            <!-- Builder game will be loaded here -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="container">
+        <div class="row">
+          <div class="col-lg-4 mb-4">
+            <h5>
+              <i class="bi bi-leaf-fill me-2"></i>EcoQuest
+            </h5>
+            <p class="text-muted">
+              Learn simple, science-backed ways to cut energy use and CO₂. 
+              Supporting UN Sustainable Development Goal 7: Affordable and Clean Energy.
+            </p>
+          </div>
+          
+          <div class="col-lg-2 col-md-6 mb-4">
+            <h5>Learn</h5>
+            <ul class="list-unstyled">
+              <li><a href="learn.html" class="text-muted">Energy Tips</a></li>
+              <li><a href="calculator.html" class="text-muted">Calculator</a></li>
+              <li><a href="resources.html" class="text-muted">Resources</a></li>
+            </ul>
+          </div>
+          
+          <div class="col-lg-2 col-md-6 mb-4">
+            <h5>Compete</h5>
+            <ul class="list-unstyled">
+              <li><a href="leaderboard.html" class="text-muted">Leaderboard</a></li>
+              <li><a href="games.html" class="text-muted">Games</a></li>
+              <li><a href="profile.html" class="text-muted">Profile</a></li>
+            </ul>
+          </div>
+          
+          <div class="col-lg-2 col-md-6 mb-4">
+            <h5>About</h5>
+            <ul class="list-unstyled">
+              <li><a href="resources.html#sdg7" class="text-muted">SDG 7</a></li>
+              <li><a href="resources.html#about" class="text-muted">About Us</a></li>
+              <li><a href="auth.html" class="text-muted">Sign In</a></li>
+            </ul>
+          </div>
+          
+          <div class="col-lg-2 col-md-6 mb-4">
+            <h5>SDG 7</h5>
+            <div class="badge bg-success mb-2">UN Goal 7</div>
+            <p class="small text-muted">
+              Affordable and Clean Energy
+            </p>
+          </div>
+        </div>
+        
+        <hr class="my-4" />
+        
+        <div class="row align-items-center">
+          <div class="col-md-6">
+            <p class="mb-0 text-muted">
+              &copy; 2024 EcoQuest. Supporting sustainable energy education.
+            </p>
+          </div>
+          <div class="col-md-6 text-md-end">
+            <a href="https://www.globalgoals.org/goals/7-affordable-and-clean-energy/" 
+               target="_blank" 
+               class="text-muted text-decoration-none">
+              Learn more about SDG 7 <i class="bi bi-arrow-up-right"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+      integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+      crossorigin="anonymous"
+    ></script>
+
+    <!-- Custom JS -->
+    <script type="module" src="./scripts/main.js"></script>
+    <script type="module" src="./scripts/games.js"></script>
+    <script type="module" src="./scripts/game-trivia.js"></script>
+    <script type="module" src="./scripts/game-matchmaker.js"></script>
+    <script type="module" src="./scripts/game-builder.js"></script>
+    <script type="module" src="./scripts/modern-ui.js"></script>
+  </body>
+</html>

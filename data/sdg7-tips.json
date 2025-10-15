@@ -1,0 +1,284 @@
+{
+  "tips": [
+    {
+      "id": "led_bulbs",
+      "category": "lighting",
+      "title": "Switch to LED Bulbs",
+      "description": "Replace incandescent bulbs with LED bulbs to reduce electricity use by up to 80%.",
+      "impact": "Save ~50 kg CO₂/month",
+      "priority": "high",
+      "difficulty": "easy",
+      "cost": "low",
+      "timeToImplement": "1 hour",
+      "steps": [
+        "Identify all incandescent bulbs in your home",
+        "Purchase LED replacements (look for ENERGY STAR certified)",
+        "Turn off power to fixtures before replacing",
+        "Dispose of old bulbs properly (check local recycling options)"
+      ],
+      "additionalInfo": "LED bulbs last 25 times longer than incandescent bulbs and use 80% less energy."
+    },
+    {
+      "id": "smart_thermostat",
+      "category": "hvac",
+      "title": "Install a Smart Thermostat",
+      "description": "Use a programmable thermostat to optimize heating and cooling schedules.",
+      "impact": "Save ~40 kg CO₂/month",
+      "priority": "high",
+      "difficulty": "medium",
+      "cost": "medium",
+      "timeToImplement": "2-3 hours",
+      "steps": [
+        "Choose a smart thermostat compatible with your HVAC system",
+        "Turn off power to your HVAC system",
+        "Remove old thermostat and label wires",
+        "Install new thermostat following manufacturer instructions",
+        "Connect to Wi-Fi and set up programming schedule"
+      ],
+      "additionalInfo": "Smart thermostats can save 10-15% on heating and cooling costs."
+    },
+    {
+      "id": "air_sealing",
+      "category": "insulation",
+      "title": "Seal Air Leaks",
+      "description": "Seal gaps and cracks around windows, doors, and other openings to prevent air leakage.",
+      "impact": "Save ~30 kg CO₂/month",
+      "priority": "medium",
+      "difficulty": "easy",
+      "cost": "low",
+      "timeToImplement": "4-6 hours",
+      "steps": [
+        "Identify air leaks using a candle or incense stick",
+        "Seal gaps around windows with weatherstripping",
+        "Apply caulk around door frames and window frames",
+        "Seal gaps around electrical outlets and switches",
+        "Check and seal gaps around pipes and ducts"
+      ],
+      "additionalInfo": "Air sealing can reduce heating and cooling costs by 10-20%."
+    },
+    {
+      "id": "low_flow_fixtures",
+      "category": "water",
+      "title": "Install Low-Flow Fixtures",
+      "description": "Replace showerheads and faucets with low-flow models to reduce hot water usage.",
+      "impact": "Save ~20 kg CO₂/month",
+      "priority": "medium",
+      "difficulty": "easy",
+      "cost": "low",
+      "timeToImplement": "1-2 hours",
+      "steps": [
+        "Purchase low-flow showerheads and faucet aerators",
+        "Turn off water supply to fixtures",
+        "Remove old showerheads and faucet aerators",
+        "Install new low-flow fixtures",
+        "Test for proper water flow and temperature"
+      ],
+      "additionalInfo": "Low-flow fixtures can reduce water usage by 30-50% without sacrificing performance."
+    },
+    {
+      "id": "energy_audit",
+      "category": "assessment",
+      "title": "Conduct a Home Energy Audit",
+      "description": "Perform a comprehensive assessment of your home's energy usage to identify improvement opportunities.",
+      "impact": "Save ~60 kg CO₂/month",
+      "priority": "high",
+      "difficulty": "medium",
+      "cost": "low",
+      "timeToImplement": "2-4 hours",
+      "steps": [
+        "Gather utility bills from the past 12 months",
+        "Inspect insulation in attic, walls, and basement",
+        "Check for air leaks around windows, doors, and outlets",
+        "Examine HVAC system and ductwork",
+        "Assess lighting and appliance efficiency",
+        "Create a prioritized list of improvements"
+      ],
+      "additionalInfo": "Many utility companies offer free or discounted energy audits."
+    },
+    {
+      "id": "solar_panels",
+      "category": "renewable",
+      "title": "Install Solar Panels",
+      "description": "Generate clean electricity using rooftop solar panels.",
+      "impact": "Save ~200 kg CO₂/month",
+      "priority": "high",
+      "difficulty": "hard",
+      "cost": "high",
+      "timeToImplement": "1-2 days",
+      "steps": [
+        "Assess roof condition and sun exposure",
+        "Get quotes from multiple solar installers",
+        "Check for available incentives and rebates",
+        "Choose system size and financing options",
+        "Schedule installation with certified installer",
+        "Complete interconnection with utility company"
+      ],
+      "additionalInfo": "Solar panels typically pay for themselves in 6-10 years and last 25+ years."
+    },
+    {
+      "id": "heat_pump",
+      "category": "hvac",
+      "title": "Upgrade to Heat Pump",
+      "description": "Replace traditional heating and cooling systems with an efficient heat pump.",
+      "impact": "Save ~80 kg CO₂/month",
+      "priority": "high",
+      "difficulty": "hard",
+      "cost": "high",
+      "timeToImplement": "1-2 days",
+      "steps": [
+        "Assess current HVAC system and ductwork",
+        "Calculate heating and cooling loads",
+        "Choose appropriate heat pump size and type",
+        "Get quotes from qualified HVAC contractors",
+        "Schedule installation during off-peak season",
+        "Test system performance and efficiency"
+      ],
+      "additionalInfo": "Heat pumps are 2-3 times more efficient than conventional heating systems."
+    },
+    {
+      "id": "smart_power_strips",
+      "category": "electronics",
+      "title": "Use Smart Power Strips",
+      "description": "Eliminate phantom loads by automatically turning off electronics when not in use.",
+      "impact": "Save ~15 kg CO₂/month",
+      "priority": "low",
+      "difficulty": "easy",
+      "cost": "low",
+      "timeToImplement": "30 minutes",
+      "steps": [
+        "Identify electronics that draw phantom power",
+        "Purchase smart power strips with automatic shutoff",
+        "Connect electronics to smart power strips",
+        "Set up master/slave relationships where applicable",
+        "Test automatic shutoff functionality"
+      ],
+      "additionalInfo": "Phantom loads can account for 5-10% of home electricity usage."
+    },
+    {
+      "id": "window_treatments",
+      "category": "insulation",
+      "title": "Install Energy-Efficient Window Treatments",
+      "description": "Use curtains, blinds, or window films to reduce heat gain and loss.",
+      "impact": "Save ~25 kg CO₂/month",
+      "priority": "medium",
+      "difficulty": "easy",
+      "cost": "medium",
+      "timeToImplement": "2-4 hours",
+      "steps": [
+        "Measure all windows accurately",
+        "Choose appropriate window treatments (thermal curtains, cellular shades, etc.)",
+        "Install curtain rods or mounting hardware",
+        "Hang window treatments ensuring proper coverage",
+        "Test effectiveness by monitoring temperature changes"
+      ],
+      "additionalInfo": "Proper window treatments can reduce heating and cooling costs by 10-25%."
+    },
+    {
+      "id": "appliance_upgrade",
+      "category": "appliances",
+      "title": "Upgrade to Energy Star Appliances",
+      "description": "Replace old appliances with ENERGY STAR certified models for maximum efficiency.",
+      "impact": "Save ~40 kg CO₂/month",
+      "priority": "medium",
+      "difficulty": "medium",
+      "cost": "high",
+      "timeToImplement": "1 day",
+      "steps": [
+        "Identify appliances that are 10+ years old",
+        "Research ENERGY STAR certified models",
+        "Compare energy usage and costs",
+        "Purchase new appliances during sales or rebate periods",
+        "Schedule delivery and installation",
+        "Properly dispose of old appliances"
+      ],
+      "additionalInfo": "ENERGY STAR appliances use 10-50% less energy than standard models."
+    }
+  ],
+  "categories": [
+    {
+      "id": "lighting",
+      "name": "Lighting",
+      "icon": "bi-lightbulb",
+      "description": "Tips for efficient lighting solutions"
+    },
+    {
+      "id": "hvac",
+      "name": "Heating & Cooling",
+      "icon": "bi-thermometer",
+      "description": "HVAC system optimization and upgrades"
+    },
+    {
+      "id": "insulation",
+      "name": "Insulation & Air Sealing",
+      "icon": "bi-house-gear",
+      "description": "Improving home envelope efficiency"
+    },
+    {
+      "id": "water",
+      "name": "Water Heating",
+      "icon": "bi-droplet",
+      "description": "Efficient water heating strategies"
+    },
+    {
+      "id": "renewable",
+      "name": "Renewable Energy",
+      "icon": "bi-sun",
+      "description": "Clean energy generation options"
+    },
+    {
+      "id": "appliances",
+      "name": "Appliances",
+      "icon": "bi-washer",
+      "description": "Energy-efficient appliance choices"
+    },
+    {
+      "id": "electronics",
+      "name": "Electronics",
+      "icon": "bi-plug",
+      "description": "Managing electronic device energy use"
+    },
+    {
+      "id": "assessment",
+      "name": "Assessment",
+      "icon": "bi-clipboard-check",
+      "description": "Evaluating and monitoring energy use"
+    }
+  ],
+  "quickActions": [
+    {
+      "id": "turn_off_lights",
+      "title": "Turn Off Lights",
+      "description": "Switch off lights when leaving a room",
+      "impact": "Immediate energy savings",
+      "effort": "minimal"
+    },
+    {
+      "id": "unplug_chargers",
+      "title": "Unplug Chargers",
+      "description": "Unplug phone and laptop chargers when not in use",
+      "impact": "Eliminate phantom loads",
+      "effort": "minimal"
+    },
+    {
+      "id": "close_curtains",
+      "title": "Close Curtains",
+      "description": "Close curtains during hot days to block sunlight",
+      "impact": "Reduce cooling load",
+      "effort": "minimal"
+    },
+    {
+      "id": "use_fans",
+      "title": "Use Ceiling Fans",
+      "description": "Use ceiling fans to circulate air and feel cooler",
+      "impact": "Reduce AC usage",
+      "effort": "minimal"
+    },
+    {
+      "id": "wash_cold",
+      "title": "Wash in Cold Water",
+      "description": "Use cold water for laundry washing",
+      "impact": "Save water heating energy",
+      "effort": "minimal"
+    }
+  ]
+}

@@ -1,0 +1,519 @@
+// Carbon footprint calculator functionality
+import { calculateFootprint, saveCalculation } from './carbon.js';
+import { showToast, showModal, formatCO2 } from './main.js';
+import { isSignedIn } from './auth.js';
+
+class Calculator {
+  constructor() {
+    this.currentStep = 1;
+    this.totalSteps = 4;
+    this.formData = {};
+    this.calculation = null;
+    
+    this.init();
+  }
+  
+  init() {
+    this.setupEventListeners();
+    this.updateStepDisplay();
+    this.initializeTooltips();
+  }
+  
+  setupEventListeners() {
+    // Navigation buttons
+    const nextBtn = document.getElementById('nextBtn');
+    const prevBtn = document.getElementById('prevBtn');
+    const calculateBtn = document.getElementById('calculateBtn');
+    const saveResultsBtn = document.getElementById('saveResults');
+    const startOverBtn = document.getElementById('startOver');
+    
+    if (nextBtn) nextBtn.addEventListener('click', () => this.nextStep());
+    if (prevBtn) prevBtn.addEventListener('click', () => this.prevStep());
+    if (calculateBtn) calculateBtn.addEventListener('click', () => this.calculate());
+    if (saveResultsBtn) saveResultsBtn.addEventListener('click', () => this.saveResults());
+    if (startOverBtn) startOverBtn.addEventListener('click', () => this.startOver());
+    
+    // Form validation
+    const form = document.getElementById('calculatorForm');
+    if (form) {
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (this.currentStep === this.totalSteps) {
+          this.calculate();
+        } else {
+          this.nextStep();
+        }
+      });
+    }
+    
+    // Real-time validation
+    const inputs = document.querySelectorAll('input, select');
+    inputs.forEach(input => {
+      input.addEventListener('blur', () => this.validateField(input));
+      input.addEventListener('input', () => this.clearFieldError(input));
+    });
+  }
+  
+  initializeTooltips() {
+    // Initialize Bootstrap tooltips
+    const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    tooltipTriggerList.map(function (tooltipTriggerEl) {
+      return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+  }
+  
+  nextStep() {
+    if (this.validateCurrentStep()) {
+      this.collectStepData();
+      this.currentStep++;
+      this.updateStepDisplay();
+      this.updateNavigationButtons();
+    }
+  }
+  
+  prevStep() {
+    if (this.currentStep > 1) {
+      this.currentStep--;
+      this.updateStepDisplay();
+      this.updateNavigationButtons();
+    }
+  }
+  
+  validateCurrentStep() {
+    const currentStepElement = document.getElementById(`step${this.currentStep}`);
+    if (!currentStepElement) return false;
+    
+    const inputs = currentStepElement.querySelectorAll('input[required], select[required]');
+    let isValid = true;
+    
+    inputs.forEach(input => {
+      if (!this.validateField(input)) {
+        isValid = false;
+      }
+    });
+    
+    // Custom validation for current step
+    if (this.currentStep === 1) {
+      // At least one energy input should be provided
+      const energyInputs = ['electricity', 'naturalGas', 'heatingOil', 'propane'];
+      const hasEnergyInput = energyInputs.some(id => {
+        const input = document.getElementById(id);
+        return input && input.value && parseFloat(input.value) > 0;
+      });
+      
+      if (!hasEnergyInput) {
+        showToast('Please enter at least one energy consumption value', 'warning');
+        isValid = false;
+      }
+    }
+    
+    return isValid;
+  }
+  
+  validateField(input) {
+    const value = input.value.trim();
+    const isRequired = input.hasAttribute('required');
+    const min = parseFloat(input.getAttribute('min'));
+    const max = parseFloat(input.getAttribute('max'));
+    
+    // Clear previous errors
+    this.clearFieldError(input);
+    
+    if (isRequired && !value) {
+      this.showFieldError(input, 'This field is required');
+      return false;
+    }
+    
+    if (value && !isNaN(parseFloat(value))) {
+      const numValue = parseFloat(value);
+      if (min !== null && numValue < min) {
+        this.showFieldError(input, `Value must be at least ${min}`);
+        return false;
+      }
+      if (max !== null && numValue > max) {
+        this.showFieldError(input, `Value must be at most ${max}`);
+        return false;
+      }
+    }
+    
+    return true;
+  }
+  
+  showFieldError(input, message) {
+    input.classList.add('is-invalid');
+    
+    let feedback = input.parentNode.querySelector('.invalid-feedback');
+    if (!feedback) {
+      feedback = document.createElement('div');
+      feedback.className = 'invalid-feedback';
+      input.parentNode.appendChild(feedback);
+    }
+    feedback.textContent = message;
+  }
+  
+  clearFieldError(input) {
+    input.classList.remove('is-invalid');
+    const feedback = input.parentNode.querySelector('.invalid-feedback');
+    if (feedback) {
+      feedback.remove();
+    }
+  }
+  
+  collectStepData() {
+    const currentStepElement = document.getElementById(`step${this.currentStep}`);
+    if (!currentStepElement) return;
+    
+    const inputs = currentStepElement.querySelectorAll('input, select');
+    inputs.forEach(input => {
+      if (input.type === 'checkbox') {
+        this.formData[input.name] = input.checked;
+      } else if (input.type === 'number') {
+        this.formData[input.name] = input.value ? parseFloat(input.value) : 0;
+      } else {
+        this.formData[input.name] = input.value;
+      }
+    });
+  }
+  
+  updateStepDisplay() {
+    // Update step indicators
+    for (let i = 1; i <= this.totalSteps; i++) {
+      const stepElement = document.querySelector(`[data-step="${i}"]`);
+      const stepContent = document.getElementById(`step${i}`);
+      
+      if (stepElement) {
+        stepElement.classList.remove('active', 'completed');
+        if (i === this.currentStep) {
+          stepElement.classList.add('active');
+        } else if (i < this.currentStep) {
+          stepElement.classList.add('completed');
+        }
+      }
+      
+      if (stepContent) {
+        stepContent.classList.toggle('d-none', i !== this.currentStep);
+      }
+    }
+  }
+  
+  updateNavigationButtons() {
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const calculateBtn = document.getElementById('calculateBtn');
+    
+    if (prevBtn) {
+      prevBtn.style.display = this.currentStep > 1 ? 'block' : 'none';
+    }
+    
+    if (nextBtn) {
+      nextBtn.style.display = this.currentStep < this.totalSteps ? 'block' : 'none';
+    }
+    
+    if (calculateBtn) {
+      calculateBtn.style.display = this.currentStep === this.totalSteps ? 'block' : 'none';
+    }
+  }
+  
+  async calculate() {
+    try {
+      // Collect all form data
+      this.collectStepData();
+      
+      // Prepare inputs for calculation
+      const inputs = {
+        electricity: this.formData.electricity || 0,
+        naturalGas: this.formData.naturalGas || 0,
+        heatingOil: this.formData.heatingOil || 0,
+        propane: this.formData.propane || 0,
+        carMiles: this.formData.carMiles || 0,
+        carType: this.formData.carType || 'gas',
+        cleanEnergy: this.formData.cleanEnergy || false,
+        transitMiles: this.formData.transitMiles || 0,
+        flights: {
+          short: this.formData.flightsShort || 0,
+          medium: this.formData.flightsMedium || 0,
+          long: this.formData.flightsLong || 0
+        },
+        diet: this.formData.diet || 'omnivore',
+        recycling: {
+          paper: this.formData.recyclePaper || false,
+          plastic: this.formData.recyclePlastic || false,
+          metal: this.formData.recycleMetal || false,
+          glass: this.formData.recycleGlass || false
+        }
+      };
+      
+      // Calculate footprint
+      this.calculation = calculateFootprint(inputs);
+      
+      // Display results
+      this.displayResults();
+      
+      // Move to results step
+      this.currentStep = this.totalSteps;
+      this.updateStepDisplay();
+      this.updateNavigationButtons();
+      
+    } catch (error) {
+      console.error('Calculation error:', error);
+      showToast('An error occurred during calculation. Please try again.', 'error');
+    }
+  }
+  
+  displayResults() {
+    if (!this.calculation) return;
+    
+    // Update total CO2 display
+    const totalCO2Element = document.getElementById('totalCO2');
+    if (totalCO2Element) {
+      totalCO2Element.textContent = formatCO2(this.calculation.total);
+    }
+    
+    // Create breakdown chart
+    this.createBreakdownChart();
+    
+    // Display tips
+    this.displayTips();
+  }
+  
+  createBreakdownChart() {
+    const chartContainer = document.getElementById('breakdownChart');
+    if (!chartContainer || !this.calculation) return;
+    
+    const breakdown = this.calculation.breakdown;
+    const total = this.calculation.total;
+    
+    // Create donut chart using SVG
+    const size = 200;
+    const radius = size / 2 - 10;
+    const centerX = size / 2;
+    const centerY = size / 2;
+    
+    let cumulativePercentage = 0;
+    const colors = [
+      '#00a870', // brand-green
+      '#00897b', // teal
+      '#d9f2ea', // mint
+      '#28a745', // success
+      '#17a2b8', // info
+      '#ffc107', // warning
+      '#dc3545'  // danger
+    ];
+    
+    const categories = [
+      { key: 'electricity', label: 'Electricity', color: colors[0] },
+      { key: 'heating', label: 'Heating', color: colors[1] },
+      { key: 'transportation', label: 'Transportation', color: colors[2] },
+      { key: 'flights', label: 'Flights', color: colors[3] },
+      { key: 'transit', label: 'Public Transit', color: colors[4] },
+      { key: 'diet', label: 'Diet', color: colors[5] },
+      { key: 'waste', label: 'Waste/Recycling', color: colors[6] }
+    ];
+    
+    const paths = categories.map((category, index) => {
+      const value = Math.abs(breakdown[category.key] || 0);
+      const percentage = total > 0 ? (value / total) * 100 : 0;
+      
+      if (percentage === 0) return null;
+      
+      const startAngle = (cumulativePercentage / 100) * 2 * Math.PI - Math.PI / 2;
+      const endAngle = ((cumulativePercentage + percentage) / 100) * 2 * Math.PI - Math.PI / 2;
+      
+      const x1 = centerX + radius * Math.cos(startAngle);
+      const y1 = centerY + radius * Math.sin(startAngle);
+      const x2 = centerX + radius * Math.cos(endAngle);
+      const y2 = centerY + radius * Math.sin(endAngle);
+      
+      const largeArcFlag = percentage > 50 ? 1 : 0;
+      
+      const pathData = [
+        `M ${centerX} ${centerY}`,
+        `L ${x1} ${y1}`,
+        `A ${radius} ${radius} 0 ${largeArcFlag} 1 ${x2} ${y2}`,
+        'Z'
+      ].join(' ');
+      
+      cumulativePercentage += percentage;
+      
+      return {
+        path: pathData,
+        color: category.color,
+        label: category.label,
+        value: value,
+        percentage: percentage
+      };
+    }).filter(Boolean);
+    
+    const svg = `
+      <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" class="mx-auto">
+        ${paths.map(p => `<path d="${p.path}" fill="${p.color}" stroke="white" stroke-width="2"/>`).join('')}
+        <text x="${centerX}" y="${centerY}" text-anchor="middle" dominant-baseline="middle" 
+              class="h5 fw-bold" fill="#0f172a">${formatCO2(total)}</text>
+      </svg>
+    `;
+    
+    chartContainer.innerHTML = svg;
+    
+    // Create legend
+    const legend = document.createElement('div');
+    legend.className = 'chart-legend mt-3';
+    legend.innerHTML = paths.map(p => `
+      <div class="legend-item">
+        <div class="legend-color" style="background-color: ${p.color}"></div>
+        <span class="small">${p.label}: ${formatCO2(p.value)} (${p.percentage.toFixed(1)}%)</span>
+      </div>
+    `).join('');
+    
+    chartContainer.appendChild(legend);
+  }
+  
+  displayTips() {
+    const tipsContainer = document.getElementById('tipsContainer');
+    if (!tipsContainer || !this.calculation.tips) return;
+    
+    const tipsHTML = this.calculation.tips.map((tip, index) => `
+      <div class="col-md-6 mb-3">
+        <div class="card h-100 border-${this.getPriorityColor(tip.priority)}">
+          <div class="card-body">
+            <div class="d-flex align-items-start">
+              <div class="badge bg-${this.getPriorityColor(tip.priority)} me-3 mt-1">
+                ${tip.priority.toUpperCase()}
+              </div>
+              <div class="flex-grow-1">
+                <h6 class="card-title">${tip.title}</h6>
+                <p class="card-text small text-muted">${tip.description}</p>
+                <small class="text-success fw-bold">${tip.impact}</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `).join('');
+    
+    tipsContainer.innerHTML = `
+      <div class="col-12 mb-3">
+        <h6 class="text-success">
+          <i class="bi bi-lightbulb me-2"></i>Personalized Tips for You
+        </h6>
+      </div>
+      ${tipsHTML}
+    `;
+  }
+  
+  getPriorityColor(priority) {
+    const colors = {
+      high: 'danger',
+      medium: 'warning',
+      low: 'success'
+    };
+    return colors[priority] || 'secondary';
+  }
+  
+  async saveResults() {
+    if (!this.calculation) {
+      showToast('No results to save. Please complete the calculation first.', 'warning');
+      return;
+    }
+    
+    if (!isSignedIn()) {
+      showModal(
+        'Sign In Required',
+        '<p>You need to sign in to save your calculation results and track your progress.</p><a href="auth.html" class="btn btn-primary">Sign In</a>',
+        { footer: '' }
+      );
+      return;
+    }
+    
+    try {
+      // Collect all form data for saving
+      this.collectStepData();
+      
+      const inputs = {
+        electricity: this.formData.electricity || 0,
+        naturalGas: this.formData.naturalGas || 0,
+        heatingOil: this.formData.heatingOil || 0,
+        propane: this.formData.propane || 0,
+        carMiles: this.formData.carMiles || 0,
+        carType: this.formData.carType || 'gas',
+        cleanEnergy: this.formData.cleanEnergy || false,
+        transitMiles: this.formData.transitMiles || 0,
+        flights: {
+          short: this.formData.flightsShort || 0,
+          medium: this.formData.flightsMedium || 0,
+          long: this.formData.flightsLong || 0
+        },
+        diet: this.formData.diet || 'omnivore',
+        recycling: {
+          paper: this.formData.recyclePaper || false,
+          plastic: this.formData.recyclePlastic || false,
+          metal: this.formData.recycleMetal || false,
+          glass: this.formData.recycleGlass || false
+        }
+      };
+      
+      const entryId = saveCalculation(this.calculation, inputs);
+      
+      showToast('Results saved successfully! View your progress on the leaderboard.', 'success');
+      
+      // Update save button
+      const saveBtn = document.getElementById('saveResults');
+      if (saveBtn) {
+        saveBtn.innerHTML = '<i class="bi bi-check-circle me-2"></i>Saved';
+        saveBtn.disabled = true;
+      }
+      
+    } catch (error) {
+      console.error('Save error:', error);
+      showToast('Failed to save results. Please try again.', 'error');
+    }
+  }
+  
+  startOver() {
+    // Reset form
+    const form = document.getElementById('calculatorForm');
+    if (form) {
+      form.reset();
+    }
+    
+    // Reset data
+    this.formData = {};
+    this.calculation = null;
+    
+    // Reset to first step
+    this.currentStep = 1;
+    this.updateStepDisplay();
+    this.updateNavigationButtons();
+    
+    // Clear results
+    const totalCO2Element = document.getElementById('totalCO2');
+    if (totalCO2Element) {
+      totalCO2Element.textContent = '0 kg CO₂';
+    }
+    
+    const chartContainer = document.getElementById('breakdownChart');
+    if (chartContainer) {
+      chartContainer.innerHTML = '';
+    }
+    
+    const tipsContainer = document.getElementById('tipsContainer');
+    if (tipsContainer) {
+      tipsContainer.innerHTML = '';
+    }
+    
+    // Reset save button
+    const saveBtn = document.getElementById('saveResults');
+    if (saveBtn) {
+      saveBtn.innerHTML = '<i class="bi bi-save me-2"></i>Save Results';
+      saveBtn.disabled = false;
+    }
+    
+    showToast('Calculator reset. Start fresh!', 'info');
+  }
+}
+
+// Initialize calculator when DOM is ready
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', () => new Calculator());
+} else {
+  new Calculator();
+}

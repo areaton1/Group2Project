@@ -1,0 +1,355 @@
+{
+  "users": [
+    {
+      "id": "demo_user_1",
+      "displayName": "EcoWarrior",
+      "email": "ecowarrior@demo.com",
+      "stats": {
+        "totalCO2Saved": 450,
+        "streakDays": 12,
+        "entriesCount": 8,
+        "gamesPlayed": 15,
+        "badges": [
+          {
+            "id": "first_calculation",
+            "name": "First Steps",
+            "earnedAt": "2024-01-15T10:30:00Z"
+          },
+          {
+            "id": "energy_saver",
+            "name": "Energy Saver",
+            "earnedAt": "2024-01-20T14:15:00Z"
+          },
+          {
+            "id": "game_master",
+            "name": "Game Master",
+            "earnedAt": "2024-01-25T16:45:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "id": "demo_user_2",
+      "displayName": "GreenGuru",
+      "email": "greenguru@demo.com",
+      "stats": {
+        "totalCO2Saved": 320,
+        "streakDays": 8,
+        "entriesCount": 6,
+        "gamesPlayed": 12,
+        "badges": [
+          {
+            "id": "first_calculation",
+            "name": "First Steps",
+            "earnedAt": "2024-01-10T09:20:00Z"
+          },
+          {
+            "id": "streak_keeper",
+            "name": "Streak Keeper",
+            "earnedAt": "2024-01-18T11:30:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "id": "demo_user_3",
+      "displayName": "ClimateChamp",
+      "email": "climatechamp@demo.com",
+      "stats": {
+        "totalCO2Saved": 680,
+        "streakDays": 15,
+        "entriesCount": 12,
+        "gamesPlayed": 22,
+        "badges": [
+          {
+            "id": "first_calculation",
+            "name": "First Steps",
+            "earnedAt": "2024-01-05T08:15:00Z"
+          },
+          {
+            "id": "energy_saver",
+            "name": "Energy Saver",
+            "earnedAt": "2024-01-12T13:20:00Z"
+          },
+          {
+            "id": "eco_warrior",
+            "name": "Eco Warrior",
+            "earnedAt": "2024-01-28T15:45:00Z"
+          },
+          {
+            "id": "game_master",
+            "name": "Game Master",
+            "earnedAt": "2024-01-30T10:30:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "id": "demo_user_4",
+      "displayName": "EnergySaver",
+      "email": "energysaver@demo.com",
+      "stats": {
+        "totalCO2Saved": 280,
+        "streakDays": 5,
+        "entriesCount": 4,
+        "gamesPlayed": 8,
+        "badges": [
+          {
+            "id": "first_calculation",
+            "name": "First Steps",
+            "earnedAt": "2024-01-22T14:10:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "id": "demo_user_5",
+      "displayName": "CarbonCrusher",
+      "email": "carboncrusher@demo.com",
+      "stats": {
+        "totalCO2Saved": 520,
+        "streakDays": 10,
+        "entriesCount": 9,
+        "gamesPlayed": 18,
+        "badges": [
+          {
+            "id": "first_calculation",
+            "name": "First Steps",
+            "earnedAt": "2024-01-08T11:45:00Z"
+          },
+          {
+            "id": "energy_saver",
+            "name": "Energy Saver",
+            "earnedAt": "2024-01-15T16:20:00Z"
+          },
+          {
+            "id": "quiz_champion",
+            "name": "Quiz Champion",
+            "earnedAt": "2024-01-25T09:30:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "id": "demo_user_6",
+      "displayName": "SolarSage",
+      "email": "solarsage@demo.com",
+      "stats": {
+        "totalCO2Saved": 750,
+        "streakDays": 20,
+        "entriesCount": 15,
+        "gamesPlayed": 25,
+        "badges": [
+          {
+            "id": "first_calculation",
+            "name": "First Steps",
+            "earnedAt": "2024-01-03T07:30:00Z"
+          },
+          {
+            "id": "energy_saver",
+            "name": "Energy Saver",
+            "earnedAt": "2024-01-10T12:15:00Z"
+          },
+          {
+            "id": "eco_warrior",
+            "name": "Eco Warrior",
+            "earnedAt": "2024-01-25T14:30:00Z"
+          },
+          {
+            "id": "game_master",
+            "name": "Game Master",
+            "earnedAt": "2024-01-28T11:20:00Z"
+          },
+          {
+            "id": "streak_keeper",
+            "name": "Streak Keeper",
+            "earnedAt": "2024-01-30T16:45:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "id": "demo_user_7",
+      "displayName": "WattWatcher",
+      "email": "wattwatcher@demo.com",
+      "stats": {
+        "totalCO2Saved": 380,
+        "streakDays": 7,
+        "entriesCount": 6,
+        "gamesPlayed": 14,
+        "badges": [
+          {
+            "id": "first_calculation",
+            "name": "First Steps",
+            "earnedAt": "2024-01-18T13:25:00Z"
+          },
+          {
+            "id": "energy_saver",
+            "name": "Energy Saver",
+            "earnedAt": "2024-01-25T10:40:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "id": "demo_user_8",
+      "displayName": "EcoExplorer",
+      "email": "ecoexplorer@demo.com",
+      "stats": {
+        "totalCO2Saved": 420,
+        "streakDays": 9,
+        "entriesCount": 7,
+        "gamesPlayed": 16,
+        "badges": [
+          {
+            "id": "first_calculation",
+            "name": "First Steps",
+            "earnedAt": "2024-01-12T15:10:00Z"
+          },
+          {
+            "id": "energy_saver",
+            "name": "Energy Saver",
+            "earnedAt": "2024-01-20T11:35:00Z"
+          },
+          {
+            "id": "game_master",
+            "name": "Game Master",
+            "earnedAt": "2024-01-28T14:20:00Z"
+          }
+        ]
+      }
+    }
+  ],
+  "entries": [
+    {
+      "id": "demo_entry_1",
+      "userId": "demo_user_1",
+      "period": "2024-01",
+      "calculation": {
+        "total": 180,
+        "breakdown": {
+          "electricity": 120,
+          "heating": 40,
+          "transportation": 20,
+          "flights": 0,
+          "transit": 0,
+          "diet": 0,
+          "waste": 0
+        }
+      },
+      "createdAt": "2024-01-15T10:30:00Z"
+    },
+    {
+      "id": "demo_entry_2",
+      "userId": "demo_user_2",
+      "period": "2024-01",
+      "calculation": {
+        "total": 220,
+        "breakdown": {
+          "electricity": 150,
+          "heating": 50,
+          "transportation": 20,
+          "flights": 0,
+          "transit": 0,
+          "diet": 0,
+          "waste": 0
+        }
+      },
+      "createdAt": "2024-01-10T09:20:00Z"
+    },
+    {
+      "id": "demo_entry_3",
+      "userId": "demo_user_3",
+      "period": "2024-01",
+      "calculation": {
+        "total": 150,
+        "breakdown": {
+          "electricity": 100,
+          "heating": 30,
+          "transportation": 20,
+          "flights": 0,
+          "transit": 0,
+          "diet": 0,
+          "waste": 0
+        }
+      },
+      "createdAt": "2024-01-05T08:15:00Z"
+    }
+  ],
+  "scores": {
+    "demo_user_1": {
+      "trivia": {
+        "score": 850,
+        "details": {
+          "correctAnswers": 8,
+          "totalQuestions": 10,
+          "percentage": 80,
+          "timeBonus": 50
+        },
+        "achievedAt": "2024-01-20T14:30:00Z"
+      },
+      "matchmaker": {
+        "score": 420,
+        "details": {
+          "accuracy": 84,
+          "matchesCompleted": 5,
+          "averageScore": 84
+        },
+        "achievedAt": "2024-01-22T16:15:00Z"
+      },
+      "builder": {
+        "score": 320,
+        "details": {
+          "totalCost": 8500,
+          "roi": 45,
+          "efficiency": 78,
+          "upgradesUsed": 6
+        },
+        "achievedAt": "2024-01-25T11:45:00Z"
+      }
+    },
+    "demo_user_2": {
+      "trivia": {
+        "score": 720,
+        "details": {
+          "correctAnswers": 7,
+          "totalQuestions": 10,
+          "percentage": 70,
+          "timeBonus": 20
+        },
+        "achievedAt": "2024-01-15T10:20:00Z"
+      }
+    },
+    "demo_user_3": {
+      "trivia": {
+        "score": 950,
+        "details": {
+          "correctAnswers": 9,
+          "totalQuestions": 10,
+          "percentage": 90,
+          "timeBonus": 50
+        },
+        "achievedAt": "2024-01-08T13:45:00Z"
+      },
+      "matchmaker": {
+        "score": 480,
+        "details": {
+          "accuracy": 96,
+          "matchesCompleted": 5,
+          "averageScore": 96
+        },
+        "achievedAt": "2024-01-12T15:30:00Z"
+      },
+      "builder": {
+        "score": 450,
+        "details": {
+          "totalCost": 9200,
+          "roi": 52,
+          "efficiency": 85,
+          "upgradesUsed": 8
+        },
+        "achievedAt": "2024-01-18T09:15:00Z"
+      }
+    }
+  }
+}

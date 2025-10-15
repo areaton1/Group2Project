@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>EcoQuest - Learn & Compete to Save Energy</title>
+    <meta name="description" content="Learn simple, science-backed ways to cut energy use and CO₂. Calculate your carbon footprint, compete with friends, and play games to save the planet." />
+    
+    <!-- Bootstrap CSS -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+      crossorigin="anonymous"
+    />
+    
+    <!-- Bootstrap Icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
+    />
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="./styles/theme.css" />
+    <link rel="stylesheet" href="./styles/main.css" />
+  </head>
+  <body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+      <div class="container">
+        <a class="navbar-brand fw-bold" href="index.html">
+          <i class="bi bi-leaf-fill text-success me-2"></i>EcoQuest
+        </a>
+        
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarNav"
+          aria-controls="navbarNav"
+          aria-expanded="false"
+          aria-label="Toggle navigation"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav me-auto">
+            <li class="nav-item">
+              <a class="nav-link active" href="index.html">Home</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="learn.html">Learn</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="calculator.html">Calculator</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="games.html">Games</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="leaderboard.html">Leaderboard</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="resources.html">Resources</a>
+            </li>
+          </ul>
+          
+          <ul class="navbar-nav">
+            <li class="nav-item">
+              <button class="btn btn-link nav-link" id="darkModeToggle" title="Toggle Dark Mode">
+                <i class="bi bi-moon-fill" id="darkModeIcon"></i>
+              </button>
+            </li>
+            <li class="nav-item" id="profileNav" style="display: none;">
+              <a class="nav-link" href="profile.html">
+                <i class="bi bi-person-circle me-1"></i>
+                <span id="userDisplayName">Profile</span>
+              </a>
+            </li>
+            <li class="nav-item" id="authNav">
+              <a class="nav-link" href="auth.html">
+                <i class="bi bi-box-arrow-in-right me-1"></i>Sign In
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section hero-gradient">
+      <div class="container">
+        <div class="row align-items-center min-vh-60">
+          <div class="col-lg-6">
+            <div class="hero-content text-white">
+              <h1 class="hero-title mb-4 fade-in-up">
+                Learn & Compete to Save Energy
+              </h1>
+              <p class="lead mb-4 fade-in-up">
+                Join EcoQuest and discover simple, science-backed ways to reduce your carbon footprint. 
+                Calculate your impact, compete with friends, and play games that make saving energy fun!
+              </p>
+              <div class="d-flex flex-wrap gap-3 fade-in-up">
+                <a href="calculator.html" class="btn btn-light btn-lg">
+                  <i class="bi bi-calculator me-2"></i>Start Calculator
+                </a>
+                <a href="games.html" class="btn btn-outline-light btn-lg">
+                  <i class="bi bi-controller me-2"></i>Play Games
+                </a>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="text-center fade-in-up">
+              <div class="hero-stats bg-white bg-opacity-10 rounded-4 p-4" style="backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);">
+                <div class="row text-center">
+                  <div class="col-4">
+                    <div class="h3 mb-1" id="totalUsers">Loading...</div>
+                    <div class="small">Active Users</div>
+                  </div>
+                  <div class="col-4">
+                    <div class="h3 mb-1" id="totalCO2">Loading...</div>
+                    <div class="small">kg CO₂ Saved</div>
+                  </div>
+                  <div class="col-4">
+                    <div class="h3 mb-1" id="totalGames">Loading...</div>
+                    <div class="small">Games Played</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Links Section -->
+    <section class="section-padding bg-clean">
+      <div class="container">
+        <div class="row">
+          <div class="col-lg-8 mx-auto text-center mb-5">
+            <h2 class="section-title">Get Started with SDG 7</h2>
+            <p class="lead text-muted">
+              Affordable and Clean Energy - Learn how to reduce your energy consumption 
+              and contribute to a sustainable future.
+            </p>
+          </div>
+        </div>
+        
+        <div class="row g-4">
+          <div class="col-md-4">
+            <div class="card card-eco h-100 text-center">
+              <div class="card-body p-4">
+                <div class="display-4 text-success mb-3">
+                  <i class="bi bi-lightning-charge-fill"></i>
+                </div>
+                <h5 class="card-title">Calculate Your Impact</h5>
+                <p class="card-text text-muted">
+                  Discover your carbon footprint with our easy-to-use calculator. 
+                  Get personalized tips to reduce your energy consumption.
+                </p>
+                <a href="calculator.html" class="btn btn-primary">Start Now</a>
+              </div>
+            </div>
+          </div>
+          
+          <div class="col-md-4">
+            <div class="card card-eco h-100 text-center">
+              <div class="card-body p-4">
+                <div class="display-4 text-success mb-3">
+                  <i class="bi bi-trophy-fill"></i>
+                </div>
+                <h5 class="card-title">Compete & Learn</h5>
+                <p class="card-text text-muted">
+                  Challenge friends and see how you rank on the leaderboard. 
+                  Turn energy saving into a fun competition!
+                </p>
+                <a href="leaderboard.html" class="btn btn-primary">View Rankings</a>
+              </div>
+            </div>
+          </div>
+          
+          <div class="col-md-4">
+            <div class="card card-eco h-100 text-center">
+              <div class="card-body p-4">
+                <div class="display-4 text-success mb-3">
+                  <i class="bi bi-book-fill"></i>
+                </div>
+                <h5 class="card-title">Learn & Resources</h5>
+                <p class="card-text text-muted">
+                  Access guides, tips, and resources aligned with UN Sustainable 
+                  Development Goal 7: Affordable and Clean Energy.
+                </p>
+                <a href="resources.html" class="btn btn-primary">Explore</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Green News Section -->
+    <section class="section-padding">
+      <div class="container">
+        <div class="row">
+          <div class="col-lg-8 mx-auto text-center mb-5">
+            <h2 class="section-title">Green News & Updates</h2>
+            <p class="lead text-muted">
+              Stay informed about renewable energy, energy efficiency, and sustainability news.
+            </p>
+          </div>
+        </div>
+        
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+          <div class="col">
+            <div class="card modern-news-card h-100">
+              <div class="news-image-container">
+                <img src="https://images.unsplash.com/photo-1466611653911-95081537e5b7?w=400&h=200&fit=crop" class="news-image" alt="Solar Energy">
+                <div class="news-overlay">
+                  <div class="news-badge">
+                    <i class="bi bi-newspaper"></i>
+                  </div>
+                </div>
+              </div>
+              <div class="card-body d-flex flex-column">
+                <div class="news-meta">
+                  <span class="news-date">2 days ago</span>
+                  <span class="news-category">Energy News</span>
+                </div>
+                <h6 class="news-title">Solar Energy Costs Drop 90% in Past Decade</h6>
+                <p class="news-snippet">Renewable energy has become the most cost-effective power source globally, with solar leading the transformation.</p>
+                <div class="news-actions">
+                  <a href="https://www.irena.org/newsroom/pressreleases/2020/Jun/Renewable-Power-Costs-Continue-to-Fall" target="_blank" class="btn btn-modern-news">
+                    <span>Read Article</span>
+                    <i class="bi bi-arrow-up-right"></i>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="col">
+            <div class="card modern-news-card h-100">
+              <div class="news-image-container">
+                <img src="https://images.unsplash.com/photo-1581094794329-c8112a89af12?w=400&h=200&fit=crop" class="news-image" alt="Energy Efficiency">
+                <div class="news-overlay">
+                  <div class="news-badge">
+                    <i class="bi bi-newspaper"></i>
+                  </div>
+                </div>
+              </div>
+              <div class="card-body d-flex flex-column">
+                <div class="news-meta">
+                  <span class="news-date">5 days ago</span>
+                  <span class="news-category">Energy News</span>
+                </div>
+                <h6 class="news-title">Energy Efficiency Standards Save $500B Annually</h6>
+                <p class="news-snippet">New study shows that energy efficiency improvements in buildings and appliances are delivering massive economic benefits.</p>
+                <div class="news-actions">
+                  <a href="https://www.iea.org/reports/energy-efficiency-2021" target="_blank" class="btn btn-modern-news">
+                    <span>Read Article</span>
+                    <i class="bi bi-arrow-up-right"></i>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="col">
+            <div class="card modern-news-card h-100">
+              <div class="news-image-container">
+                <img src="https://images.unsplash.com/photo-1549317336-206569e8475c?w=400&h=200&fit=crop" class="news-image" alt="Wind Power">
+                <div class="news-overlay">
+                  <div class="news-badge">
+                    <i class="bi bi-newspaper"></i>
+                  </div>
+                </div>
+              </div>
+              <div class="card-body d-flex flex-column">
+                <div class="news-meta">
+                  <span class="news-date">1 week ago</span>
+                  <span class="news-category">Energy News</span>
+                </div>
+                <h6 class="news-title">Wind Power Reaches 1 Terawatt Global Capacity</h6>
+                <p class="news-snippet">Global wind energy capacity has reached a major milestone, providing clean electricity to millions of homes worldwide.</p>
+                <div class="news-actions">
+                  <a href="https://www.gwec.net/global-wind-report-2023/" target="_blank" class="btn btn-modern-news">
+                    <span>Read Article</span>
+                    <i class="bi bi-arrow-up-right"></i>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="text-center mt-4">
+          <a href="resources.html" class="btn btn-outline-primary">
+            <i class="bi bi-newspaper me-2"></i>More Resources
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Games Preview Section -->
+    <section class="section-padding bg-mint">
+      <div class="container">
+        <div class="row">
+          <div class="col-lg-8 mx-auto text-center mb-5">
+            <h2 class="section-title">Play & Learn</h2>
+            <p class="lead text-muted">
+              Make energy saving fun with our interactive games designed to teach 
+              sustainable practices through play.
+            </p>
+          </div>
+        </div>
+        
+        <div class="row g-4">
+          <div class="col-md-4">
+            <div class="game-card">
+              <div class="game-icon">
+                <i class="bi bi-question-circle-fill"></i>
+              </div>
+              <h5>Energy Trivia Blitz</h5>
+              <p class="text-muted">Test your knowledge about renewable energy and efficiency in this fast-paced quiz game.</p>
+              <a href="games.html#trivia" class="btn btn-success">Play Now</a>
+            </div>
+          </div>
+          
+          <div class="col-md-4">
+            <div class="game-card">
+              <div class="game-icon">
+                <i class="bi bi-arrow-left-right"></i>
+              </div>
+              <h5>Appliance Matchmaker</h5>
+              <p class="text-muted">Match energy-saving practices with the right appliances in this drag-and-drop challenge.</p>
+              <a href="games.html#matchmaker" class="btn btn-success">Play Now</a>
+            </div>
+          </div>
+          
+          <div class="col-md-4">
+            <div class="game-card">
+              <div class="game-icon">
+                <i class="bi bi-house-gear-fill"></i>
+              </div>
+              <h5>Watt-Wise Builder</h5>
+              <p class="text-muted">Design an energy-efficient home within budget constraints to maximize CO₂ savings.</p>
+              <a href="games.html#builder" class="btn btn-success">Play Now</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="container">
+        <div class="row">
+          <div class="col-lg-4 mb-4">
+            <h5>
+              <i class="bi bi-leaf-fill me-2"></i>EcoQuest
+            </h5>
+            <p class="text-muted">
+              Learn simple, science-backed ways to cut energy use and CO₂. 
+              Supporting UN Sustainable Development Goal 7: Affordable and Clean Energy.
+            </p>
+            <div class="d-flex gap-3">
+              <a href="#" class="text-muted"><i class="bi bi-twitter"></i></a>
+              <a href="#" class="text-muted"><i class="bi bi-facebook"></i></a>
+              <a href="#" class="text-muted"><i class="bi bi-linkedin"></i></a>
+            </div>
+          </div>
+          
+          <div class="col-lg-2 col-md-6 mb-4">
+            <h5>Learn</h5>
+            <ul class="list-unstyled">
+              <li><a href="learn.html" class="text-muted">Energy Tips</a></li>
+              <li><a href="calculator.html" class="text-muted">Calculator</a></li>
+              <li><a href="resources.html" class="text-muted">Resources</a></li>
+            </ul>
+          </div>
+          
+          <div class="col-lg-2 col-md-6 mb-4">
+            <h5>Compete</h5>
+            <ul class="list-unstyled">
+              <li><a href="leaderboard.html" class="text-muted">Leaderboard</a></li>
+              <li><a href="games.html" class="text-muted">Games</a></li>
+              <li><a href="profile.html" class="text-muted">Profile</a></li>
+            </ul>
+          </div>
+          
+          <div class="col-lg-2 col-md-6 mb-4">
+            <h5>About</h5>
+            <ul class="list-unstyled">
+              <li><a href="resources.html#sdg7" class="text-muted">SDG 7</a></li>
+              <li><a href="resources.html#about" class="text-muted">About Us</a></li>
+              <li><a href="auth.html" class="text-muted">Sign In</a></li>
+            </ul>
+          </div>
+          
+          <div class="col-lg-2 col-md-6 mb-4">
+            <h5>SDG 7</h5>
+            <div class="badge bg-success mb-2">UN Goal 7</div>
+            <p class="small text-muted">
+              Affordable and Clean Energy
+            </p>
+          </div>
+        </div>
+        
+        <hr class="my-4" />
+        
+        <div class="row align-items-center">
+          <div class="col-md-6">
+            <p class="mb-0 text-muted">
+              &copy; 2024 EcoQuest. Supporting sustainable energy education.
+            </p>
+          </div>
+          <div class="col-md-6 text-md-end">
+            <a href="https://www.globalgoals.org/goals/7-affordable-and-clean-energy/" 
+               target="_blank" 
+               class="text-muted text-decoration-none">
+              Learn more about SDG 7 <i class="bi bi-arrow-up-right"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+      integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+      crossorigin="anonymous"
+    ></script>
+
+    <!-- Custom JS -->
+    <script type="module" src="./scripts/main.js"></script>
+    <script type="module" src="./scripts/modern-ui.js"></script>
+    
+    <!-- Fallback for stats if JS doesn't load -->
+    <script>
+      // Fallback stats update after 2 seconds if main.js doesn't load
+      setTimeout(() => {
+        const totalUsers = document.getElementById('totalUsers');
+        const totalCO2 = document.getElementById('totalCO2');
+        const totalGames = document.getElementById('totalGames');
+        
+        if (totalUsers && totalUsers.textContent === 'Loading...') {
+          totalUsers.textContent = '1,247';
+          totalCO2.textContent = '2,847';
+          totalGames.textContent = '8,392';
+          console.log('Fallback stats loaded');
+        }
+      }, 2000);
+      
+    </script>
+  </body>
+</html>
