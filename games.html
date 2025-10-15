@@ -127,7 +127,7 @@
                   <i class="bi bi-clock me-1"></i>2-5 minutes
                 </small>
               </div>
-              <button class="btn btn-success btn-lg w-100" onclick="startGame('trivia')">
+              <button class="btn btn-success btn-lg w-100" onclick="console.log('Trivia button clicked'); location.hash='trivia'; startGame('trivia')">
                 <i class="bi bi-play-fill me-2"></i>Play Now
               </button>
             </div>
@@ -156,7 +156,7 @@
                   <i class="bi bi-clock me-1"></i>3-7 minutes
                 </small>
               </div>
-              <button class="btn btn-success btn-lg w-100" onclick="startGame('matchmaker')">
+              <button class="btn btn-success btn-lg w-100" onclick="console.log('Matchmaker button clicked'); location.hash='matchmaker'; startGame('matchmaker')">
                 <i class="bi bi-play-fill me-2"></i>Play Now
               </button>
             </div>
@@ -185,7 +185,7 @@
                   <i class="bi bi-clock me-1"></i>5-10 minutes
                 </small>
               </div>
-              <button class="btn btn-success btn-lg w-100" onclick="startGame('builder')">
+              <button class="btn btn-success btn-lg w-100" onclick="console.log('Builder button clicked'); location.hash='builder'; startGame('builder')">
                 <i class="bi bi-play-fill me-2"></i>Play Now
               </button>
             </div>
@@ -210,6 +210,7 @@
           </div>
         </div>
       </div>
+
 
       <!-- Game Instructions -->
       <div class="row">
@@ -251,15 +252,15 @@
     <!-- Game Modals -->
     <!-- Trivia Game Modal -->
     <div class="modal fade" id="triviaModal" tabindex="-1" aria-labelledby="triviaModalLabel" aria-hidden="true">
-      <div class="modal-dialog modal-lg">
-        <div class="modal-content">
+      <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content" style="max-height: 95vh;">
           <div class="modal-header">
             <h5 class="modal-title" id="triviaModalLabel">
               <i class="bi bi-question-circle-fill me-2"></i>Energy Trivia Blitz
             </h5>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" onclick="history.replaceState(null,'',location.pathname+location.search)"></button>
           </div>
-          <div class="modal-body" id="triviaGameContainer">
+          <div class="modal-body" id="triviaGameContainer" style="max-height: 80vh; overflow-y: auto;">
             <!-- Trivia game will be loaded here -->
           </div>
         </div>
@@ -268,15 +269,15 @@
 
     <!-- Matchmaker Game Modal -->
     <div class="modal fade" id="matchmakerModal" tabindex="-1" aria-labelledby="matchmakerModalLabel" aria-hidden="true">
-      <div class="modal-dialog modal-lg">
-        <div class="modal-content">
+      <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content" style="max-height: 95vh;">
           <div class="modal-header">
             <h5 class="modal-title" id="matchmakerModalLabel">
               <i class="bi bi-arrow-left-right me-2"></i>Appliance Matchmaker
             </h5>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" onclick="history.replaceState(null,'',location.pathname+location.search)"></button>
           </div>
-          <div class="modal-body" id="matchmakerGameContainer">
+          <div class="modal-body" id="matchmakerGameContainer" style="max-height: 80vh; overflow-y: auto;">
             <!-- Matchmaker game will be loaded here -->
           </div>
         </div>
@@ -285,15 +286,15 @@
 
     <!-- Builder Game Modal -->
     <div class="modal fade" id="builderModal" tabindex="-1" aria-labelledby="builderModalLabel" aria-hidden="true">
-      <div class="modal-dialog modal-xl">
-        <div class="modal-content">
+      <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content" style="max-height: 95vh;">
           <div class="modal-header">
             <h5 class="modal-title" id="builderModalLabel">
               <i class="bi bi-house-gear-fill me-2"></i>Watt-Wise Builder
             </h5>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" onclick="history.replaceState(null,'',location.pathname+location.search)"></button>
           </div>
-          <div class="modal-body" id="builderGameContainer">
+          <div class="modal-body" id="builderGameContainer" style="max-height: 80vh; overflow-y: auto;">
             <!-- Builder game will be loaded here -->
           </div>
         </div>
@@ -376,12 +377,50 @@
       crossorigin="anonymous"
     ></script>
 
-    <!-- Custom JS -->
+    <!-- Custom JS (ORDER MATTERS) -->
     <script type="module" src="./scripts/main.js"></script>
-    <script type="module" src="./scripts/games.js"></script>
     <script type="module" src="./scripts/game-trivia.js"></script>
     <script type="module" src="./scripts/game-matchmaker.js"></script>
     <script type="module" src="./scripts/game-builder.js"></script>
+    <script type="module" src="./scripts/games.js"></script>
     <script type="module" src="./scripts/modern-ui.js"></script>
+    
+    <!-- Ensure everything is ready -->
+    <script>
+      // Wait for all modules to load
+      window.addEventListener('load', function() {
+        console.log('Page loaded, checking game functions:');
+        console.log('- startGame:', typeof window.startGame);
+        console.log('- loadTriviaGame:', typeof window.loadTriviaGame);
+        console.log('- loadMatchmakerGame:', typeof window.loadMatchmakerGame);
+        console.log('- loadBuilderGame:', typeof window.loadBuilderGame);
+        
+        // Handle deep links after everything is loaded
+        const hash = window.location.hash.substring(1);
+        if (hash && ['trivia', 'matchmaker', 'builder'].includes(hash)) {
+          setTimeout(() => {
+            if (typeof window.startGame === 'function') {
+              window.startGame(hash);
+            }
+          }, 100);
+        }
+      });
+      
+      // Fallback: if modules don't load properly, create basic game functions
+      setTimeout(() => {
+        if (typeof window.startGame !== 'function') {
+          console.warn('startGame not loaded, creating fallback');
+          window.startGame = function(gameId) {
+            console.log('Fallback startGame called with:', gameId);
+            const modalId = `${gameId}Modal`;
+            const modalElement = document.getElementById(modalId);
+            if (modalElement) {
+              const modal = new bootstrap.Modal(modalElement);
+              modal.show();
+            }
+          };
+        }
+      }, 1000);
+    </script>
   </body>
 </html>

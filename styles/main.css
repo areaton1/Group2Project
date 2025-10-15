@@ -1862,3 +1862,461 @@ body.dark-mode .btn-outline-primary:hover {
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
+
+/* ========================================
+   DRAG & DROP GAME STYLES
+   ======================================== */
+
+/* Drop zone styling for drag and drop games */
+.drop-zone {
+  border: 2px dashed rgba(0, 168, 112, 0.3);
+  border-radius: 1rem;
+  padding: 2rem;
+  text-align: center;
+  transition: all 0.3s ease;
+  background: rgba(0, 168, 112, 0.02);
+  min-height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.drop-zone.drag-over {
+  outline: 2px dashed var(--bs-success);
+  background: rgba(25, 135, 84, 0.08);
+  border-color: var(--bs-success);
+  transform: scale(1.02);
+}
+
+.drop-zone.drag-over::before {
+  content: 'Drop here!';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-weight: 600;
+  color: var(--bs-success);
+  font-size: 1.1rem;
+  z-index: 10;
+}
+
+/* Room card styling for builder game */
+.room-card {
+  border: 2px solid rgba(0, 168, 112, 0.2);
+  border-radius: 1rem;
+  padding: 1.5rem;
+  margin: 0.5rem;
+  transition: all 0.3s ease;
+  background: linear-gradient(135deg, #ffffff 0%, #f8fffe 100%);
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+
+.room-card.drag-over {
+  outline: 2px dashed var(--bs-primary);
+  background: rgba(13, 110, 253, 0.06);
+  border-color: var(--bs-primary);
+  transform: scale(1.05);
+}
+
+.room-card.drag-over::before {
+  content: 'Drop upgrade here!';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-weight: 600;
+  color: var(--bs-primary);
+  font-size: 0.9rem;
+  z-index: 10;
+  background: rgba(255, 255, 255, 0.9);
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.room-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(0, 168, 112, 0.15);
+  border-color: var(--brand-green);
+}
+
+/* Draggable item styling */
+.draggable-item {
+  cursor: grab;
+  transition: all 0.3s ease;
+  user-select: none;
+  position: relative;
+}
+
+.draggable-item:active {
+  cursor: grabbing;
+  transform: scale(1.05);
+  z-index: 1000;
+}
+
+.draggable-item.dragging {
+  opacity: 0.7;
+  transform: rotate(5deg) scale(1.1);
+  z-index: 1000;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+/* Matchmaker specific styles */
+.matchmaker-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  min-height: 400px;
+}
+
+.appliance-side,
+.practices-side {
+  background: linear-gradient(135deg, #ffffff 0%, #f8fffe 100%);
+  border: 2px solid rgba(0, 168, 112, 0.1);
+  border-radius: 1rem;
+  padding: 1.5rem;
+}
+
+.appliance-card {
+  background: var(--hero-gradient);
+  color: white;
+  border-radius: 1rem;
+  padding: 2rem;
+  text-align: center;
+  margin-bottom: 1rem;
+  box-shadow: 0 4px 15px rgba(0, 168, 112, 0.2);
+  transition: all 0.3s ease;
+}
+
+.appliance-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 25px rgba(0, 168, 112, 0.3);
+}
+
+.practice-item {
+  background: white;
+  border: 2px solid rgba(0, 168, 112, 0.2);
+  border-radius: 0.75rem;
+  padding: 1rem;
+  margin: 0.5rem 0;
+  cursor: grab;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.practice-item:hover {
+  border-color: var(--brand-green);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(0, 168, 112, 0.1);
+}
+
+.practice-item.correct {
+  background: linear-gradient(135deg, #d4edda, #c3e6cb);
+  border-color: #28a745;
+  color: #155724;
+}
+
+.practice-item.incorrect {
+  background: linear-gradient(135deg, #f8d7da, #f5c6cb);
+  border-color: #dc3545;
+  color: #721c24;
+}
+
+/* Builder game specific styles */
+.builder-container {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 2rem;
+  min-height: 500px;
+}
+
+.rooms-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+}
+
+.upgrades-panel {
+  background: linear-gradient(135deg, #ffffff 0%, #f8fffe 100%);
+  border: 2px solid rgba(0, 168, 112, 0.1);
+  border-radius: 1rem;
+  padding: 1.5rem;
+  max-height: 500px;
+  overflow-y: auto;
+}
+
+.upgrade-item {
+  background: white;
+  border: 2px solid rgba(0, 168, 112, 0.2);
+  border-radius: 0.75rem;
+  padding: 1rem;
+  margin: 0.5rem 0;
+  cursor: grab;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.upgrade-item:hover {
+  border-color: var(--brand-green);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(0, 168, 112, 0.1);
+}
+
+.upgrade-item.used {
+  opacity: 0.5;
+  cursor: not-allowed;
+  background: #f8f9fa;
+}
+
+.upgrade-item.used:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+/* Budget and stats styling */
+.budget-display {
+  background: var(--hero-gradient);
+  color: white;
+  border-radius: 1rem;
+  padding: 1.5rem;
+  text-align: center;
+  margin-bottom: 1rem;
+  box-shadow: 0 4px 15px rgba(0, 168, 112, 0.2);
+}
+
+.budget-amount {
+  font-size: 2rem;
+  font-weight: 800;
+  margin-bottom: 0.5rem;
+}
+
+.stats-display {
+  background: linear-gradient(135deg, #ffffff 0%, #f8fffe 100%);
+  border: 2px solid rgba(0, 168, 112, 0.1);
+  border-radius: 1rem;
+  padding: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.stat-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid rgba(0, 168, 112, 0.1);
+}
+
+.stat-item:last-child {
+  border-bottom: none;
+}
+
+.stat-label {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.stat-value {
+  font-weight: 700;
+  color: var(--brand-green);
+}
+
+/* Dark mode drag and drop styles */
+body.dark-mode .drop-zone {
+  background: rgba(0, 255, 136, 0.02);
+  border-color: rgba(0, 255, 136, 0.3);
+}
+
+body.dark-mode .drop-zone.drag-over {
+  background: rgba(0, 255, 136, 0.08);
+  border-color: var(--dark-accent);
+}
+
+body.dark-mode .room-card {
+  background: var(--glass-gradient-dark);
+  border-color: rgba(0, 255, 136, 0.2);
+}
+
+body.dark-mode .room-card.drag-over {
+  background: rgba(0, 255, 136, 0.06);
+  border-color: var(--dark-accent);
+}
+
+body.dark-mode .appliance-side,
+body.dark-mode .practices-side,
+body.dark-mode .upgrades-panel,
+body.dark-mode .stats-display {
+  background: var(--glass-gradient-dark);
+  border-color: rgba(0, 255, 136, 0.2);
+}
+
+body.dark-mode .practice-item,
+body.dark-mode .upgrade-item {
+  background: var(--dark-surface);
+  border-color: rgba(0, 255, 136, 0.2);
+  color: var(--dark-text);
+}
+
+body.dark-mode .practice-item:hover,
+body.dark-mode .upgrade-item:hover {
+  border-color: var(--dark-accent);
+}
+
+body.dark-mode .stat-label {
+  color: var(--dark-text);
+}
+
+body.dark-mode .stat-value {
+  color: var(--dark-accent);
+}
+
+/* Modal Content Visibility Fixes */
+/* Make sure modal content is visible even if a reveal class snuck in */
+.modal .reveal,
+.modal .animate-on-scroll,
+.modal .fade-in,
+.modal .card {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+}
+
+/* Better modal scrolling for tall game UIs */
+.modal .modal-body {
+  max-height: 80vh;
+  overflow: auto;
+}
+
+/* Full-width modals for better game experience */
+.modal-xl {
+  max-width: 95vw;
+}
+
+@media (min-width: 1200px) {
+  .modal-xl {
+    max-width: 90vw;
+  }
+}
+
+/* Ensure game content is always visible */
+.modal .card,
+.modal .btn,
+.modal .answer-btn {
+  opacity: 1 !important;
+  visibility: visible !important;
+  display: block !important;
+}
+
+/* Improved spacing for game modals */
+.modal .card-body {
+  padding: 1.25rem;
+}
+
+.modal .row.g-3 {
+  margin-bottom: 0.75rem;
+}
+
+.modal .btn {
+  margin-bottom: 0.25rem;
+}
+
+.modal .alert {
+  margin-bottom: 1rem;
+}
+
+/* Better spacing for game buttons */
+.modal .text-center .btn {
+  margin: 0.125rem;
+}
+
+/* Improved spacing for answer buttons */
+.modal .answer-btn {
+  margin-bottom: 0.5rem;
+}
+
+/* Prevent room names from breaking words in the builder game */
+.room-card .card-title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+/* Better text wrapping for builder game content */
+.room-card {
+  min-height: 160px;
+  transition: all 0.3s ease;
+}
+
+.room-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.room-card .card-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  padding: 1rem;
+}
+
+/* Better spacing for room card content */
+.room-card .row {
+  margin: 0;
+}
+
+.room-card .col-6 {
+  padding: 0 0.25rem;
+}
+
+/* --- Builder room cards: keep text on one line and allow columns to shrink --- */
+.room-card, .room-card * {
+  word-break: normal !important;
+  overflow-wrap: normal !important;
+  writing-mode: horizontal-tb; /* hard-stop any accidental vertical writing */
+}
+
+.room-card .row { --bs-gutter-x: .5rem; } /* tighter gutter helps */
+.room-card .col-6 {
+  min-width: 0;              /* <— allows text-truncate to work inside flex rows */
+  flex: 0 1 50%;             /* keep them at half width but shrink if needed */
+  max-width: 50%;
+  white-space: nowrap;       /* keep labels/values on one line */
+}
+
+.room-card .upgrades-list {
+  display: flex; flex-wrap: wrap; gap: .25rem;
+}
+
+.room-card .upgrades-list .badge {
+  max-width: 100%;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+/* Prevent word breaking in builder game */
+.upgrade-item .card-title,
+.upgrade-item h6 {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Better spacing for upgrade items */
+.upgrade-item {
+  min-height: 80px;
+}
+
+.upgrade-item .card-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+}

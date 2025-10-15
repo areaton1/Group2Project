@@ -133,12 +133,12 @@ class TriviaGame {
       <div class="card">
         <div class="card-body">
           <h5 class="card-title text-center mb-4">${question.question}</h5>
-          <div class="row g-3">
+          <div class="row g-3 mb-3">
             ${question.options.map((option, index) => `
               <div class="col-md-6">
-                <button class="btn btn-outline-primary w-100 p-3 answer-btn" 
+                <button class="btn btn-outline-primary w-100 p-2 answer-btn" 
                         data-answer="${index}" 
-                        style="min-height: 60px;">
+                        style="min-height: 55px;">
                   ${option}
                 </button>
               </div>
@@ -147,7 +147,7 @@ class TriviaGame {
         </div>
       </div>
       
-      <div class="text-center mt-4">
+      <div class="text-center mt-3 mb-3">
         <button class="btn btn-secondary" onclick="triviaGame.skipQuestion()">
           <i class="bi bi-skip-forward me-2"></i>Skip Question
         </button>
@@ -161,6 +161,21 @@ class TriviaGame {
         this.checkAnswer(answer);
       });
     });
+    
+    // Debug: check button visibility after rendering
+    setTimeout(() => {
+      const buttons = container.querySelectorAll('.answer-btn');
+      console.log('Trivia game rendered, found', buttons.length, 'answer buttons');
+      if (buttons.length > 0) {
+        const cs = getComputedStyle(buttons[0]);
+        console.log('First answer button visibility:', {
+          opacity: cs.opacity,
+          visibility: cs.visibility,
+          display: cs.display,
+          transform: cs.transform
+        });
+      }
+    }, 100);
   }
   
   checkAnswer(selectedAnswer) {
@@ -197,11 +212,11 @@ class TriviaGame {
   showExplanation(question) {
     const container = document.getElementById('triviaGameContainer');
     const explanationHTML = `
-      <div class="alert alert-info">
+      <div class="alert alert-info mt-3 mb-3">
         <h6><i class="bi bi-lightbulb me-2"></i>Explanation</h6>
         <p class="mb-0">${question.explanation}</p>
       </div>
-      <div class="text-center">
+      <div class="text-center mt-3">
         <button class="btn btn-primary btn-lg" onclick="triviaGame.nextQuestion()">
           <i class="bi bi-arrow-right me-2"></i>Next Question
         </button>
@@ -285,12 +300,12 @@ class TriviaGame {
           </div>
         </div>
         
-        <div class="alert alert-success">
+        <div class="alert alert-success mt-3 mb-3">
           <h5>${performance}</h5>
           <p class="mb-0">You answered ${Math.round(this.score / 10)} out of ${this.questions.length} questions correctly (${percentage}%)</p>
         </div>
         
-        <div class="d-flex gap-3 justify-content-center">
+        <div class="d-flex gap-3 justify-content-center mt-3">
           <button class="btn btn-success btn-lg" onclick="triviaGame.playAgain()">
             <i class="bi bi-arrow-clockwise me-2"></i>Play Again
           </button>
@@ -318,10 +333,26 @@ class TriviaGame {
 // Global trivia game instance
 let triviaGame;
 
+// Add a disposer on window:
+window.disposeTriviaGame = function() {
+  try {
+    if (triviaGame?.timer) clearInterval(triviaGame.timer);
+  } catch {}
+  // Optional: clear container to reduce retained DOM
+  const c = document.getElementById('triviaGameContainer');
+  if (c) c.innerHTML = '';
+  triviaGame = null;
+};
+
 // Load trivia game function
 window.loadTriviaGame = function() {
+  console.log('loadTriviaGame called');
   const container = document.getElementById('triviaGameContainer');
-  if (!container) return;
+  if (!container) {
+    console.error('triviaGameContainer not found');
+    return;
+  }
+  console.log('triviaGameContainer found, loading game...');
   
   container.innerHTML = `
     <div class="text-center">
@@ -365,7 +396,20 @@ window.loadTriviaGame = function() {
     </div>
   `;
   
+  // Create global game instance
   triviaGame = new TriviaGame();
+  window.triviaGame = triviaGame; // Make it globally accessible
+  console.log('Trivia game instance created:', triviaGame);
+  
+  // Debug: confirm the buttons exist and are visible
+  setTimeout(() => {
+    const btn = document.querySelector('#triviaGameContainer .answer-btn');
+    if (!btn) console.warn('Trivia UI mounted but no answer buttons yet (waiting for start).');
+    else {
+      const cs = getComputedStyle(btn);
+      console.log('Answer button visible?', cs.opacity, cs.visibility, cs.display);
+    }
+  }, 0);
 };
 
 // Initialize when DOM is ready

@@ -96,7 +96,7 @@ class MatchmakerGame {
         <div class="col-6">
           <div class="d-flex align-items-center">
             <span class="badge bg-primary me-2">Match ${this.currentMatch + 1}/${this.matches.length}</span>
-            <span class="badge bg-info">Drag & Drop</span>
+            <span class="badge bg-success">Drag & Drop</span>
           </div>
         </div>
         <div class="col-6 text-end">
@@ -108,11 +108,11 @@ class MatchmakerGame {
       </div>
       
       <div class="progress mb-4" style="height: 8px;">
-        <div class="progress-bar bg-info" style="width: ${((this.currentMatch + 1) / this.matches.length) * 100}%"></div>
+        <div class="progress-bar bg-success" style="width: ${((this.currentMatch + 1) / this.matches.length) * 100}%"></div>
       </div>
       
       <div class="row">
-        <div class="col-md-6">
+        <div class="col-lg-6">
           <div class="card h-100">
             <div class="card-header text-center">
               <h5 class="mb-0">
@@ -121,7 +121,7 @@ class MatchmakerGame {
               <p class="text-muted mb-0">Drag the correct practices here</p>
             </div>
             <div class="card-body">
-              <div class="drop-zone" id="dropZone">
+              <div class="drop-zone" id="dropZone" style="min-height: 300px;">
                 <div class="text-center text-muted py-5">
                   <i class="bi bi-arrow-down-circle display-4"></i>
                   <p class="mt-2">Drop correct practices here</p>
@@ -131,14 +131,14 @@ class MatchmakerGame {
           </div>
         </div>
         
-        <div class="col-md-6">
+        <div class="col-lg-6">
           <div class="card h-100">
             <div class="card-header text-center">
               <h5 class="mb-0">Energy-Saving Practices</h5>
               <p class="text-muted mb-0">Drag the correct ones to the appliance</p>
             </div>
             <div class="card-body">
-              <div class="practices-container">
+              <div class="practices-container" style="max-height: 300px; overflow-y: auto;">
                 ${match.practices.map((practice, index) => `
                   <div class="practice-item" 
                        draggable="true" 
@@ -160,7 +160,7 @@ class MatchmakerGame {
         </div>
       </div>
       
-      <div class="text-center mt-4">
+      <div class="text-center mt-3 mb-3">
         <button class="btn btn-primary btn-lg" onclick="matchmakerGame.checkMatch()">
           <i class="bi bi-check-circle me-2"></i>Check Match
         </button>
@@ -268,12 +268,14 @@ class MatchmakerGame {
   showMatchResults(correctCount, totalCorrect, explanations) {
     const container = document.getElementById('matchmakerGameContainer');
     const resultsHTML = `
-      <div class="alert alert-info">
-        <h6><i class="bi bi-info-circle me-2"></i>Match Results</h6>
+      <div class="alert alert-success mt-3 mb-3">
+        <h6><i class="bi bi-check-circle me-2"></i>Match Results</h6>
         <p class="mb-0">You matched ${correctCount} out of ${totalCorrect} correct practices (${Math.round((correctCount / totalCorrect) * 100)}%)</p>
       </div>
-      ${explanations}
-      <div class="text-center">
+      <div class="mb-4">
+        ${explanations}
+      </div>
+      <div class="text-center mt-3">
         <button class="btn btn-primary btn-lg" onclick="matchmakerGame.nextMatch()">
           <i class="bi bi-arrow-right me-2"></i>Next Match
         </button>
@@ -326,16 +328,16 @@ class MatchmakerGame {
     
     container.innerHTML = `
       <div class="text-center">
-        <div class="display-1 text-info mb-3">
+        <div class="display-1 text-success mb-3">
           <i class="bi bi-check-circle-fill"></i>
         </div>
-        <h3 class="text-info mb-3">Game Complete!</h3>
+        <h3 class="text-success mb-3">Game Complete!</h3>
         <div class="row mb-4">
           <div class="col-md-6">
             <div class="card">
               <div class="card-body">
                 <h6 class="card-title">Total Score</h6>
-                <div class="h4 text-info">${this.score}</div>
+                <div class="h4 text-success">${this.score}</div>
               </div>
             </div>
           </div>
@@ -349,13 +351,13 @@ class MatchmakerGame {
           </div>
         </div>
         
-        <div class="alert alert-info">
+        <div class="alert alert-success mt-3 mb-3">
           <h5>${performance}</h5>
           <p class="mb-0">You completed ${this.matches.length} appliance matches with an average accuracy of ${percentage}%</p>
         </div>
         
-        <div class="d-flex gap-3 justify-content-center">
-          <button class="btn btn-info btn-lg" onclick="matchmakerGame.playAgain()">
+        <div class="d-flex gap-3 justify-content-center mt-4">
+          <button class="btn btn-success btn-lg" onclick="matchmakerGame.playAgain()">
             <i class="bi bi-arrow-clockwise me-2"></i>Play Again
           </button>
           <button class="btn btn-outline-primary btn-lg" data-bs-dismiss="modal">
@@ -381,6 +383,15 @@ class MatchmakerGame {
 // Global matchmaker game instance
 let matchmakerGame;
 
+window.disposeMatchmakerGame = function() {
+  try {
+    if (matchmakerGame?.timer) clearInterval(matchmakerGame.timer);
+  } catch {}
+  const c = document.getElementById('matchmakerGameContainer');
+  if (c) c.innerHTML = '';
+  matchmakerGame = null;
+};
+
 // Load matchmaker game function
 window.loadMatchmakerGame = function() {
   const container = document.getElementById('matchmakerGameContainer');
@@ -388,10 +399,10 @@ window.loadMatchmakerGame = function() {
   
   container.innerHTML = `
     <div class="text-center">
-      <div class="display-4 text-info mb-4">
+      <div class="display-4 text-success mb-4">
         <i class="bi bi-arrow-left-right"></i>
       </div>
-      <h3 class="text-info mb-3">Appliance Matchmaker</h3>
+      <h3 class="text-success mb-3">Appliance Matchmaker</h3>
       <p class="text-muted mb-4">
         Match energy-saving practices with the right appliances. 
         Drag the correct practices to each appliance to earn points!
@@ -401,7 +412,7 @@ window.loadMatchmakerGame = function() {
           <div class="card">
             <div class="card-body">
               <h6 class="card-title">Appliances</h6>
-              <div class="h4 text-info">5</div>
+              <div class="h4 text-success">5</div>
             </div>
           </div>
         </div>
@@ -422,13 +433,15 @@ window.loadMatchmakerGame = function() {
           </div>
         </div>
       </div>
-      <button class="btn btn-info btn-lg" onclick="matchmakerGame.start()">
+      <button class="btn btn-success btn-lg" onclick="matchmakerGame.start()">
         <i class="bi bi-play-fill me-2"></i>Start Game
       </button>
     </div>
   `;
   
+  // Create global game instance
   matchmakerGame = new MatchmakerGame();
+  window.matchmakerGame = matchmakerGame; // Make it globally accessible
 };
 
 // Initialize when DOM is ready

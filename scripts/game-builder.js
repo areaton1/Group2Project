@@ -34,7 +34,7 @@ class BuilderGame {
       {
         id: 'bedroom',
         name: 'Bedroom',
-        icon: 'bi-bed',
+        icon: 'bi-moon-fill',
         currentCO2: 100,
         upgrades: []
       },
@@ -190,7 +190,7 @@ class BuilderGame {
       </div>
       
       <div class="row">
-        <div class="col-md-8">
+        <div class="col-lg-7">
           <div class="card">
             <div class="card-header">
               <h5 class="mb-0">
@@ -205,7 +205,7 @@ class BuilderGame {
           </div>
         </div>
         
-        <div class="col-md-4">
+        <div class="col-lg-5">
           <div class="card">
             <div class="card-header">
               <h5 class="mb-0">
@@ -213,7 +213,7 @@ class BuilderGame {
               </h5>
             </div>
             <div class="card-body">
-              <div class="upgrades-container" id="upgradesContainer">
+              <div class="upgrades-container" id="upgradesContainer" style="max-height: 400px; overflow-y: auto;">
                 ${this.upgrades.map(upgrade => this.renderUpgrade(upgrade)).join('')}
               </div>
             </div>
@@ -248,7 +248,7 @@ class BuilderGame {
         </div>
       </div>
       
-      <div class="text-center mt-4">
+      <div class="text-center mt-3 mb-3">
         <button class="btn btn-success btn-lg" onclick="builderGame.finishGame()">
           <i class="bi bi-check-circle me-2"></i>Finish Building
         </button>
@@ -270,24 +270,30 @@ class BuilderGame {
     const roomCost = roomUpgrades.reduce((sum, upgrade) => sum + upgrade.cost, 0);
     
     return `
-      <div class="col-md-6 col-lg-4">
+      <div class="col-md-6 col-lg-4 col-xl-4">
         <div class="card room-card" data-room-id="${room.id}">
-          <div class="card-body text-center">
-            <div class="display-6 text-primary mb-2">
+          <div class="card-body text-center p-3">
+            <div class="display-6 text-primary mb-3">
               <i class="bi ${room.icon}"></i>
             </div>
-            <h6 class="card-title">${room.name}</h6>
-            <div class="mb-2">
-              <small class="text-muted">CO₂ Reduction: </small>
-              <span class="text-success fw-bold">${roomCO2Reduction} kg</span>
+            <h6 class="card-title mb-3 text-truncate" title="${room.name}">${room.name}</h6>
+
+            <div class="row align-items-center mb-2 text-nowrap">
+              <div class="col-6 pe-1 text-start">
+                <small class="text-muted d-block text-truncate">CO₂ Reduction</small>
+                <span class="text-success fw-bold">${roomCO2Reduction}&nbsp;kg</span>
+              </div>
+              <div class="col-6 ps-1 text-end">
+                <small class="text-muted d-block text-truncate">Cost</small>
+                <span class="text-primary fw-bold">$${roomCost.toLocaleString()}</span>
+              </div>
             </div>
-            <div class="mb-2">
-              <small class="text-muted">Cost: </small>
-              <span class="text-primary fw-bold">$${roomCost.toLocaleString()}</span>
-            </div>
-            <div class="upgrades-list">
+
+            <div class="upgrades-list mt-auto">
               ${roomUpgrades.map(upgrade => `
-                <span class="badge bg-success me-1 mb-1">${upgrade.name}</span>
+                <span class="badge bg-success me-1 mb-1 text-truncate" title="${upgrade.name}" style="max-width: 100%;">
+                  ${upgrade.name}
+                </span>
               `).join('')}
             </div>
           </div>
@@ -301,7 +307,7 @@ class BuilderGame {
     const isUsed = this.rooms.some(room => room.upgrades.includes(upgrade.id));
     
     return `
-      <div class="upgrade-item mb-3 ${!canAfford ? 'opacity-50' : ''} ${isUsed ? 'used' : ''}" 
+      <div class="upgrade-item mb-2 ${!canAfford ? 'opacity-50' : ''} ${isUsed ? 'used' : ''}" 
            data-upgrade-id="${upgrade.id}"
            draggable="${canAfford && !isUsed}">
         <div class="card">
@@ -309,11 +315,11 @@ class BuilderGame {
             <div class="d-flex align-items-center">
               <i class="bi ${upgrade.icon} text-primary me-2"></i>
               <div class="flex-grow-1">
-                <h6 class="mb-1">${upgrade.name}</h6>
-                <small class="text-muted">${upgrade.description}</small>
+                <h6 class="mb-1" style="font-size: 0.9rem;">${upgrade.name}</h6>
+                <small class="text-muted" style="font-size: 0.75rem;">${upgrade.description}</small>
                 <div class="d-flex justify-content-between mt-1">
-                  <small class="text-success">-${upgrade.co2Reduction} kg CO₂</small>
-                  <small class="text-primary">$${upgrade.cost.toLocaleString()}</small>
+                  <small class="text-success" style="font-size: 0.7rem;">-${upgrade.co2Reduction}kg CO₂</small>
+                  <small class="text-primary" style="font-size: 0.7rem;">$${upgrade.cost.toLocaleString()}</small>
                 </div>
               </div>
             </div>
@@ -446,7 +452,7 @@ class BuilderGame {
           </div>
         </div>
         
-        <div class="alert alert-success">
+        <div class="alert alert-success mt-3 mb-3">
           <h5>${performance}</h5>
           <p class="mb-0">
             You saved ${this.totalCO2Saved} kg of CO₂ with an efficiency rating of ${efficiency}% 
@@ -454,7 +460,7 @@ class BuilderGame {
           </p>
         </div>
         
-        <div class="d-flex gap-3 justify-content-center">
+        <div class="d-flex gap-3 justify-content-center mt-3">
           <button class="btn btn-success btn-lg" onclick="builderGame.playAgain()">
             <i class="bi bi-arrow-clockwise me-2"></i>Build Again
           </button>
@@ -490,6 +496,13 @@ class BuilderGame {
 
 // Global builder game instance
 let builderGame;
+
+window.disposeBuilderGame = function() {
+  // Builder has no interval, but clear drag/drop listeners by nuking DOM
+  const c = document.getElementById('builderGameContainer');
+  if (c) c.innerHTML = '';
+  builderGame = null;
+};
 
 // Load builder game function
 window.loadBuilderGame = function() {
@@ -538,7 +551,9 @@ window.loadBuilderGame = function() {
     </div>
   `;
   
+  // Create global game instance
   builderGame = new BuilderGame();
+  window.builderGame = builderGame; // Make it globally accessible
 };
 
 // Initialize when DOM is ready

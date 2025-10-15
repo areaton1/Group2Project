@@ -55,8 +55,13 @@ class ModernUI {
       });
     }, observerOptions);
 
-    // Observe all cards and sections
+    // Observe all cards and sections, but skip anything inside modals
     document.querySelectorAll('.card, .section-padding, .hero-content').forEach(el => {
+      if (el.closest('.modal')) {
+        // Skip animation for elements inside modals - make them visible immediately
+        el.classList.add('animate-in');
+        return;
+      }
       observer.observe(el);
     });
   }

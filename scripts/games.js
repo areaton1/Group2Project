@@ -3,6 +3,103 @@ import { db, NAMESPACES } from './storage.js';
 import { getCurrentUser, isSignedIn } from './auth.js';
 import { showToast, showModal } from './main.js';
 
+// Global game launcher function - make it available immediately
+window.startGame = function(gameId) {
+  console.log('Starting game:', gameId);
+
+  // Optional: let guests play but don't save scores
+  // if (!isSignedIn()) { /* showModal(...) or just warn */ }
+
+  const modalId = `${gameId}Modal`;
+  const modalElement = document.getElementById(modalId);
+  if (!modalElement) {
+    console.error('Modal not found:', modalId);
+    showToast('Game modal not found', 'error');
+    return;
+  }
+
+  // Close any other open modal to avoid stacked backdrops
+  hideAnyOpenModals();
+
+  // Use one instance per element
+  const modal = window.bootstrap.Modal.getOrCreateInstance(modalElement);
+
+  // Wire one-time cleanup (idempotent)
+  if (!modalElement._ecoCleaned) {
+    modalElement.addEventListener('hidden.bs.modal', () => {
+      // Clear hash to avoid re-open loops
+      if (['#trivia', '#matchmaker', '#builder'].includes(location.hash)) {
+        history.replaceState(null, '', location.pathname + location.search);
+      }
+      // Call game-specific disposers to clear timers/listeners
+      try {
+        if (gameId === 'trivia' && typeof window.disposeTriviaGame === 'function') window.disposeTriviaGame();
+        if (gameId === 'matchmaker' && typeof window.disposeMatchmakerGame === 'function') window.disposeMatchmakerGame();
+        if (gameId === 'builder' && typeof window.disposeBuilderGame === 'function') window.disposeBuilderGame();
+      } catch (e) { console.warn('Dispose error:', e); }
+
+      // Hard cleanup just in case anything lingered
+      document.body.classList.remove('modal-open');
+      document.body.style.removeProperty('padding-right');
+      document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
+    });
+    modalElement._ecoCleaned = true;
+  }
+
+  // Load content for the selected game
+  switch (gameId) {
+    case 'trivia':
+      console.log('Loading trivia game, function available:', typeof window.loadTriviaGame);
+      if (typeof window.loadTriviaGame === 'function') {
+        window.loadTriviaGame();
+      } else {
+        console.error('loadTriviaGame not available, retrying...');
+        setTimeout(() => {
+          if (typeof window.loadTriviaGame === 'function') {
+            window.loadTriviaGame();
+          } else {
+            showToast('Game loading error - trivia function not found', 'error');
+          }
+        }, 100);
+      }
+      break;
+    case 'matchmaker':
+      console.log('Loading matchmaker game, function available:', typeof window.loadMatchmakerGame);
+      if (typeof window.loadMatchmakerGame === 'function') {
+        window.loadMatchmakerGame();
+      } else {
+        console.error('loadMatchmakerGame not available, retrying...');
+        setTimeout(() => {
+          if (typeof window.loadMatchmakerGame === 'function') {
+            window.loadMatchmakerGame();
+          } else {
+            showToast('Game loading error - matchmaker function not found', 'error');
+          }
+        }, 100);
+      }
+      break;
+    case 'builder':
+      console.log('Loading builder game, function available:', typeof window.loadBuilderGame);
+      if (typeof window.loadBuilderGame === 'function') {
+        window.loadBuilderGame();
+      } else {
+        console.error('loadBuilderGame not available, retrying...');
+        setTimeout(() => {
+          if (typeof window.loadBuilderGame === 'function') {
+            window.loadBuilderGame();
+          } else {
+            showToast('Game loading error - builder function not found', 'error');
+          }
+        }, 100);
+      }
+      break;
+    default:
+      showToast('Game not found', 'error'); return;
+  }
+
+  modal.show();
+};
+
 class GamesManager {
   constructor() {
     this.currentUser = getCurrentUser();
@@ -113,54 +210,18 @@ class GamesManager {
   }
 }
 
-// Global game launcher function
-window.startGame = function(gameId) {
-  if (!isSignedIn()) {
-    showModal(
-      'Sign In Required',
-      '<p>Please sign in to play games and save your scores.</p><a href="auth.html" class="btn btn-primary">Sign In</a>',
-      { footer: '' }
-    );
-    return;
-  }
-  
-  const modalId = `${gameId}Modal`;
-  const modal = new bootstrap.Modal(document.getElementById(modalId));
-  
-  // Load game content based on game ID
-  switch (gameId) {
-    case 'trivia':
-      loadTriviaGame();
-      break;
-    case 'matchmaker':
-      loadMatchmakerGame();
-      break;
-    case 'builder':
-      loadBuilderGame();
-      break;
-    default:
-      showToast('Game not found', 'error');
-      return;
-  }
-  
-  modal.show();
-};
+function hideAnyOpenModals() {
+  document.querySelectorAll('.modal.show').forEach(m => {
+    const inst = window.bootstrap.Modal.getInstance(m) || window.bootstrap.Modal.getOrCreateInstance(m);
+    inst.hide();
+  });
+}
+
+// Ensure startGame is available globally
+console.log('startGame function attached to window:', typeof window.startGame);
 
 // Game loading functions (implemented in individual game modules)
-window.loadTriviaGame = function() {
-  // This will be implemented in game-trivia.js
-  console.log('Loading trivia game...');
-};
-
-window.loadMatchmakerGame = function() {
-  // This will be implemented in game-matchmaker.js
-  console.log('Loading matchmaker game...');
-};
-
-window.loadBuilderGame = function() {
-  // This will be implemented in game-builder.js
-  console.log('Loading builder game...');
-};
+// These will be overridden by the actual game modules when they load
 
 // Initialize games manager
 let gamesManager;

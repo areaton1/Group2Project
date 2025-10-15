@@ -15,6 +15,24 @@ function init() {
 }
 
 /**
+ * Check authentication and navigate to games
+ */
+window.checkAuthAndNavigate = function(url) {
+  if (!isSignedIn()) {
+    showModal(
+      'Sign In Required',
+      '<p>Please sign in to play games and save your scores.</p><a href="auth.html" class="btn btn-primary">Sign In</a>',
+      { footer: '' }
+    );
+    return false; // Prevent navigation
+  }
+  
+  // User is signed in, allow navigation
+  window.location.href = url;
+  return true;
+};
+
+/**
  * Update navigation based on authentication status
  */
 function updateNavigation() {
