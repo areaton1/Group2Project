@@ -1,5 +1,5 @@
 // Profile page functionality
-import { getCurrentUser, updateUserSettings, signOut as authSignOut } from './auth.js';
+import { getCurrentUser, updateUserSettings, signOut as authSignOut, hashPassword } from './auth.js';
 import { getCalculationHistory } from './carbon.js';
 import { db, NAMESPACES } from './storage.js';
 import { showToast, showModal, formatCO2 } from './main.js';
@@ -187,6 +187,13 @@ class ProfileManager {
     });
     
     if (success) {
+      // Update local user object so UI reflects changes immediately
+      this.currentUser.settings = {
+        ...this.currentUser.settings,
+        unitSystem,
+        privacy,
+        notifications
+      };
       // Update display name separately
       const users = db.get(NAMESPACES.USERS, []);
       const userIndex = users.findIndex(u => u.id === this.currentUser.id);
@@ -426,6 +433,58 @@ class ProfileManager {
     }, 1000);
   }
   
+  async changePasswordConfirm() {
+    const currentPasswordInput = document.getElementById('currentPassword');
+    const newPasswordInput = document.getElementById('newPassword');
+    const confirmNewPasswordInput = document.getElementById('confirmNewPassword');
+    
+    const currentPassword = currentPasswordInput ? currentPasswordInput.value : '';
+    const newPassword = newPasswordInput ? newPasswordInput.value : '';
+    const confirmPassword = confirmNewPasswordInput ? confirmNewPasswordInput.value : '';
+    
+    if (!currentPassword || !newPassword || !confirmPassword) {
+      showToast('Please fill in all password fields', 'warning');
+      return;
+    }
+    
+    if (newPassword !== confirmPassword) {
+      showToast('New passwords do not match', 'error');
+      return;
+    }
+    
+    // Basic strength checks to match auth requirements
+    if (newPassword.length < 8 ||
+        !/(?=.*[a-z])/.test(newPassword) ||
+        !(/(?=.*[A-Z])/.test(newPassword)) ||
+        !(/(?=.*\d)/.test(newPassword))) {
+      showToast('Password must be 8+ chars with upper, lower, and number', 'warning');
+      return;
+    }
+    
+    const currentHash = await hashPassword(currentPassword);
+    if (currentHash !== this.currentUser.passHash) {
+      showToast('Current password is incorrect', 'error');
+      return;
+    }
+    
+    const newHash = await hashPassword(newPassword);
+    const users = db.get(NAMESPACES.USERS, []);
+    const userIndex = users.findIndex(u => u.id === this.currentUser.id);
+    if (userIndex === -1) {
+      showToast('User not found', 'error');
+      return;
+    }
+    
+    users[userIndex].passHash = newHash;
+    db.set(NAMESPACES.USERS, users);
+    
+    showToast('Password changed successfully', 'success');
+    
+    // Close modal
+    const modal = bootstrap.Modal.getInstance(document.querySelector('.modal'));
+    if (modal) modal.hide();
+  }
+  
   redirectToAuth() {
     window.location.href = 'auth.html';
   }
@@ -479,13 +538,36 @@ window.signOut = function() {
   }, 1000);
 };
 
+// Wrappers for inline onclick handlers used in profile.html
+window.saveSettings = function() {
+  if (profileManager) profileManager.saveSettings();
+};
+
+window.exportData = function() {
+  if (profileManager) profileManager.exportData();
+};
+
+window.importData = function() {
+  if (profileManager) profileManager.importData();
+};
+
+window.resetProgress = function() {
+  if (profileManager) profileManager.resetProgress();
+};
+
+window.deleteAccount = function() {
+  if (profileManager) profileManager.deleteAccount();
+};
+
 // Initialize profile manager
 let profileManager;
 
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', () => {
     profileManager = new ProfileManager();
+    window.profileManager = profileManager;
   });
 } else {
   profileManager = new ProfileManager();
+  window.profileManager = profileManager;
 }

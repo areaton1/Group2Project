@@ -571,6 +571,90 @@ body.dark-mode .form-label {
   position: relative;
 }
 
+/* Scrollable rankings with sticky header */
+#leaderboardTable .table-responsive {
+  max-height: 480px;
+  overflow: auto;
+}
+
+.leaderboard-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+/* KPI tiles */
+.kpi-tile {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background: linear-gradient(135deg, #ffffff 0%, #f8fffe 100%);
+  border: 1px solid rgba(0, 168, 112, 0.1);
+  border-radius: 1rem;
+  padding: 1rem 1.25rem;
+  box-shadow: 0 8px 25px rgba(0, 168, 112, 0.08);
+}
+
+.kpi-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+}
+
+.kpi-value {
+  font-size: 1.75rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--brand-green), var(--teal));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.kpi-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink);
+  opacity: 0.8;
+  text-transform: uppercase;
+}
+
+.kpi-spark {
+  margin-top: 0.5rem;
+  height: 30px;
+}
+
+/* Podium */
+.podium-wrap { min-height: 180px; }
+.podium-col { width: 140px; }
+.podium-bar {
+  border-radius: 0.75rem 0.75rem 0 0;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+}
+.podium-1 .podium-bar { height: 140px; background: linear-gradient(135deg, #ffd700, #ffec80); }
+.podium-2 .podium-bar { height: 110px; background: linear-gradient(135deg, #c0c0c0, #e8e8e8); }
+.podium-3 .podium-bar { height: 90px;  background: linear-gradient(135deg, #cd7f32, #daa520); }
+.podium-name { margin-top: 0.5rem; font-weight: 700; }
+
+/* Top performer cards */
+.top-card {
+  background: linear-gradient(135deg, #ffffff 0%, #f8fffe 100%);
+  border: 1px solid rgba(0, 168, 112, 0.1);
+  border-radius: 1rem;
+  padding: 1rem;
+  box-shadow: 0 8px 25px rgba(0, 168, 112, 0.08);
+}
+
+/* Minimal stats ribbon */
+.stats-ribbon .badge {
+  font-size: 0.95rem;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid rgba(0,0,0,0.05);
+  background-clip: padding-box;
+}
+
 .leaderboard-table::before {
   content: '';
   position: absolute;

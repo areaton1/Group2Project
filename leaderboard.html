@@ -103,78 +103,9 @@
         </div>
       </div>
 
-      <!-- Filter Buttons -->
-      <div class="row mb-4">
-        <div class="col-12 text-center">
-          <div class="btn-group" role="group" aria-label="Time period filter">
-            <button type="button" class="btn btn-outline-primary active" data-filter="7d">
-              Last 7 Days
-            </button>
-            <button type="button" class="btn btn-outline-primary" data-filter="30d">
-              Last 30 Days
-            </button>
-            <button type="button" class="btn btn-outline-primary" data-filter="all">
-              All Time
-            </button>
-          </div>
-          <button class="btn btn-outline-secondary ms-3" id="refreshLeaderboard">
-            <i class="bi bi-arrow-clockwise me-2"></i>Refresh
-          </button>
-        </div>
-      </div>
+      
 
-      <!-- Stats Cards -->
-      <div class="row mb-5">
-        <div class="col-md-3 col-sm-6 mb-3">
-          <div class="card card-eco text-center">
-            <div class="card-body">
-              <div class="display-6 text-success mb-2">
-                <i class="bi bi-people-fill"></i>
-              </div>
-              <h5 class="card-title">Active Users</h5>
-              <div class="h4 text-success" id="totalUsers">0</div>
-            </div>
-          </div>
-        </div>
-        
-        <div class="col-md-3 col-sm-6 mb-3">
-          <div class="card card-eco text-center">
-            <div class="card-body">
-              <div class="display-6 text-success mb-2">
-                <i class="bi bi-graph-down-arrow"></i>
-              </div>
-              <h5 class="card-title">Avg CO₂</h5>
-              <div class="h4 text-success" id="avgCO2">0 kg</div>
-            </div>
-          </div>
-        </div>
-        
-        <div class="col-md-3 col-sm-6 mb-3">
-          <div class="card card-eco text-center">
-            <div class="card-body">
-              <div class="display-6 text-success mb-2">
-                <i class="bi bi-heart-fill"></i>
-              </div>
-              <h5 class="card-title">Total Saved</h5>
-              <div class="h4 text-success" id="totalCO2Saved">0 kg</div>
-            </div>
-          </div>
-        </div>
-        
-        <div class="col-md-3 col-sm-6 mb-3">
-          <div class="card card-eco text-center">
-            <div class="card-body">
-              <div class="display-6 text-success mb-2">
-                <i class="bi bi-lightning-charge-fill"></i>
-              </div>
-              <h5 class="card-title">Top Category</h5>
-              <div class="h4 text-success" id="topCategory">N/A</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Leaderboard Table -->
+      <!-- Leaderboard Table (moved to top) -->
       <div class="row mb-5">
         <div class="col-12">
           <div class="card card-eco">
@@ -257,91 +188,65 @@
         </div>
       </div>
 
-      <!-- Insights Section -->
-      <div class="row">
-        <div class="col-lg-6 mb-4">
+      
+
+      <!-- Top Performers Grid -->
+      <div class="row mb-5">
+        <div class="col-12">
           <div class="card card-eco">
             <div class="card-header">
-              <h5 class="mb-0">
-                <i class="bi bi-bar-chart-fill me-2"></i>CO₂ Distribution
-              </h5>
+              <h5 class="mb-0"><i class="bi bi-award-fill me-2"></i>Top Performers</h5>
             </div>
             <div class="card-body">
-              <div id="distributionChart" class="chart-container">
-                <!-- Chart will be rendered here -->
-                <div class="text-center py-4">
-                  <div class="spinner-border text-success" role="status">
-                    <span class="visually-hidden">Loading chart...</span>
-                  </div>
-                </div>
-              </div>
-              
-              <!-- Fallback chart if JS doesn't load -->
-              <div id="fallbackDistributionChart" style="display: none;">
-                <div class="distribution-item" style="background: linear-gradient(135deg, #28a745, #20c997); color: white;">
-                  <div class="distribution-percentage">65%</div>
-                  <div class="distribution-label">Low CO₂</div>
-                </div>
-                <div class="distribution-item" style="background: linear-gradient(135deg, #ffc107, #fd7e14); color: white;">
-                  <div class="distribution-percentage">25%</div>
-                  <div class="distribution-label">Medium CO₂</div>
-                </div>
-                <div class="distribution-item" style="background: linear-gradient(135deg, #dc3545, #fd7e14); color: white;">
-                  <div class="distribution-percentage">10%</div>
-                  <div class="distribution-label">High CO₂</div>
-                </div>
-              </div>
+              <div id="topCardsGrid" class="row g-3"></div>
             </div>
           </div>
         </div>
-        
-        <div class="col-lg-6 mb-4">
+      </div>
+
+      <!-- Rank Progress + Category Mix -->
+      <div class="row mb-5">
+        <div class="col-lg-7 mb-4">
           <div class="card card-eco">
             <div class="card-header">
-              <h5 class="mb-0">
-                <i class="bi bi-graph-up me-2"></i>Top 10 Trends
-              </h5>
+              <h5 class="mb-0"><i class="bi bi-graph-up-arrow me-2"></i>Rank vs Avg CO₂</h5>
             </div>
             <div class="card-body">
-              <div id="trendsChart" class="chart-container">
-                <!-- Chart will be rendered here -->
-                <div class="text-center py-4">
-                  <div class="spinner-border text-success" role="status">
-                    <span class="visually-hidden">Loading chart...</span>
-                  </div>
-                </div>
-              </div>
-              
-              <!-- Fallback chart if JS doesn't load -->
-              <div id="fallbackTrendsChart" style="display: none;">
-                <div class="trend-item">
-                  <div class="d-flex align-items-center">
-                    <div class="trend-icon">📈</div>
-                    <div>
-                      <div class="trend-title text-success">Trending Up</div>
-                      <div class="trend-description">Energy efficiency improvements</div>
-                    </div>
-                  </div>
-                </div>
-                <div class="trend-item">
-                  <div class="d-flex align-items-center">
-                    <div class="trend-icon">🌱</div>
-                    <div>
-                      <div class="trend-title text-info">Growing</div>
-                      <div class="trend-description">Renewable energy adoption</div>
-                    </div>
-                  </div>
-                </div>
-                <div class="trend-item">
-                  <div class="d-flex align-items-center">
-                    <div class="trend-icon">⚡</div>
-                    <div>
-                      <div class="trend-title text-warning">Stable</div>
-                      <div class="trend-description">Smart home technologies</div>
-                    </div>
-                  </div>
-                </div>
-              </div>
+              <div id="rankProgressChart" class="chart-container"></div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-5 mb-4">
+          <div class="card card-eco">
+            <div class="card-header">
+              <h5 class="mb-0"><i class="bi bi-pie-chart-fill me-2"></i>Category Mix</h5>
+            </div>
+            <div class="card-body">
+              <div id="categoryMixChart" class="chart-container"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Insights Section (2x2 grid) -->
+      <div class="row g-4">
+        <div class="col-lg-6">
+          <div class="card card-eco">
+            <div class="card-header">
+              <h5 class="mb-0"><i class="bi bi-graph-up-arrow me-2"></i>Top Improvements</h5>
+            </div>
+            <div class="card-body">
+              <div id="improvementChart" class="chart-container"></div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="card card-eco">
+            <div class="card-header">
+              <h5 class="mb-0"><i class="bi bi-bar-chart-fill me-2"></i>CO₂ Distribution</h5>
+            </div>
+            <div class="card-body">
+              <div id="distributionChart" class="chart-container"></div>
             </div>
           </div>
         </div>

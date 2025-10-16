@@ -163,8 +163,7 @@ class GamesManager {
     const container = document.getElementById('highScoresContainer');
     const section = document.getElementById('highScoresSection');
     
-    if (!container || !isSignedIn()) {
-      if (section) section.style.display = 'none';
+    if (!container || !section) {
       return;
     }
     
@@ -174,6 +173,16 @@ class GamesManager {
       { id: 'builder', name: 'Watt-Wise Builder', icon: 'bi-house-gear-fill' }
     ];
     
+    const showCta = !isSignedIn();
+    const ctaHtml = showCta ? `
+        <div class="col-12">
+          <div class="alert alert-info d-flex align-items-center justify-content-between">
+            <div><i class="bi bi-info-circle me-2"></i>Sign in to save your scores and appear on the leaderboard.</div>
+            <a href="auth.html" class="btn btn-primary btn-sm">Sign In</a>
+          </div>
+        </div>
+      ` : '';
+
     const scoresHTML = games.map(game => {
       const scoreData = this.highScores[game.id];
       const score = scoreData?.score || 0;
@@ -197,8 +206,8 @@ class GamesManager {
       `;
     }).join('');
     
-    container.innerHTML = scoresHTML;
-    if (section) section.style.display = 'block';
+    container.innerHTML = ctaHtml + scoresHTML;
+    section.style.display = 'block';
   }
   
   getGameStats(gameId) {

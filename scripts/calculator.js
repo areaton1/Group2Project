@@ -28,6 +28,8 @@ class Calculator {
     this.setupEventListeners();
     this.updateStepDisplay();
     this.initializeTooltips();
+    // Ensure nav buttons match initial step state
+    this.updateNavigationButtons();
   }
   
   setupEventListeners() {
@@ -79,6 +81,10 @@ class Calculator {
       this.currentStep++;
       this.updateStepDisplay();
       this.updateNavigationButtons();
+      // Auto-calc when arriving on the results step to avoid missed clicks
+      if (this.currentStep === this.totalSteps) {
+        this.calculate();
+      }
     }
   }
   
@@ -185,6 +191,23 @@ class Calculator {
       }
     });
   }
+
+  // Collect inputs from the entire form, across all steps
+  collectAllData() {
+    const form = document.getElementById('calculatorForm');
+    if (!form) return;
+    const inputs = form.querySelectorAll('input, select');
+    inputs.forEach(input => {
+      if (input.type === 'checkbox') {
+        this.formData[input.name] = input.checked;
+      } else if (input.type === 'number') {
+        const val = input.value.trim();
+        this.formData[input.name] = val !== '' ? parseFloat(val) : 0;
+      } else {
+        this.formData[input.name] = input.value;
+      }
+    });
+  }
   
   updateStepDisplay() {
     // Update step indicators
@@ -212,23 +235,30 @@ class Calculator {
     const nextBtn = document.getElementById('nextBtn');
     const calculateBtn = document.getElementById('calculateBtn');
     
+    const isFirstStep = this.currentStep === 1;
+    const isLastStep = this.currentStep === this.totalSteps;
+
     if (prevBtn) {
-      prevBtn.style.display = this.currentStep > 1 ? 'block' : 'none';
+      prevBtn.classList.toggle('d-none', isFirstStep);
+      prevBtn.style.display = isFirstStep ? 'none' : '';
     }
-    
+
     if (nextBtn) {
-      nextBtn.style.display = this.currentStep < this.totalSteps ? 'block' : 'none';
+      nextBtn.classList.toggle('d-none', isLastStep);
+      nextBtn.style.display = isLastStep ? 'none' : '';
     }
-    
+
     if (calculateBtn) {
-      calculateBtn.style.display = this.currentStep === this.totalSteps ? 'block' : 'none';
+      // Calculate button starts with d-none in HTML; remove it on last step
+      calculateBtn.classList.toggle('d-none', !isLastStep);
+      calculateBtn.style.display = isLastStep ? '' : 'none';
     }
   }
   
   async calculate() {
     try {
-      // Collect all form data
-      this.collectStepData();
+      // Collect all form data from every step to avoid missing values
+      this.collectAllData();
       
       // Prepare inputs for calculation
       const inputs = {
@@ -260,13 +290,16 @@ class Calculator {
       // ✅ Render actual score value from calculation
       this.renderScore(this.calculation.total);
       
-      // Display results
+      // Display results (pre-render)
       this.displayResults();
       
-      // Move to results step
+      // Move to results step so DOM is visible
       this.currentStep = this.totalSteps;
       this.updateStepDisplay();
       this.updateNavigationButtons();
+      
+      // Ensure tips render after the step is visible
+      this.displayTips();
       
     } catch (error) {
       console.error('Calculation error:', error);
@@ -282,8 +315,7 @@ class Calculator {
     
     // Update ranges display
     this.updateRangesDisplay();
-    
-    // Display tips
+    // Conditionally render tips if available and container exists
     this.displayTips();
   }
   
@@ -300,6 +332,39 @@ class Calculator {
       { min: 6000, max: 8000,  label: 'High',      color: 'danger',   icon: 'bi-exclamation-circle' },
       { min: 8000, max: Infinity, label: 'Very High', color: 'dark',  icon: 'bi-x-circle' },
     ];
+    // Heatmap helpers (green → yellow → red)
+    const CAP_MAX = 12000; // clamp for very high values
+    const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
+    const hexToRgb = (hex) => {
+      const h = hex.replace('#', '');
+      const full = h.length === 3 ? h.split('').map(ch => ch + ch).join('') : h;
+      const num = parseInt(full, 16);
+      return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+    };
+    const rgbToHex = (r, g, b) => {
+      const toHex = (x) => x.toString(16).padStart(2, '0');
+      return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+    };
+    const mixRgb = (a, b, t) => ({
+      r: Math.round(a.r + (b.r - a.r) * t),
+      g: Math.round(a.g + (b.g - a.g) * t),
+      b: Math.round(a.b + (b.b - a.b) * t)
+    });
+    const mixHex = (h1, h2, t) => {
+      const m = mixRgb(hexToRgb(h1), hexToRgb(h2), clamp(t, 0, 1));
+      return rgbToHex(m.r, m.g, m.b);
+    };
+    const heatColor = (t) => {
+      const k = clamp(t, 0, 1);
+      return k < 0.5
+        ? mixHex('#22c55e', '#f59e0b', k * 2)  // green → yellow
+        : mixHex('#f59e0b', '#ef4444', (k - 0.5) * 2); // yellow → red
+    };
+    const lightenHex = (hex, amount) => mixHex(hex, '#ffffff', clamp(amount, 0, 1));
+    const toRgba = (hex, alpha) => {
+      const c = hexToRgb(hex);
+      return `rgba(${c.r}, ${c.g}, ${c.b}, ${alpha})`;
+    };
 
     const idx = BUCKETS.findIndex(b => annualTotal >= b.min && annualTotal < b.max);
     const bucket = BUCKETS[Math.max(0, idx)];
@@ -330,19 +395,30 @@ class Calculator {
       
       // Update classes and styles
       item.className = `range-item ${state} mb-3 p-3 rounded-3 shadow-sm`;
-      
+
+      const itemRatio = (BUCKETS.length > 1) ? (i / (BUCKETS.length - 1)) : 0;
+      const activeRatio = clamp(annualTotal / CAP_MAX, 0, 1);
+      const baseColor = state === 'active' ? heatColor(activeRatio) : heatColor(itemRatio);
+
       if (state === 'completed') {
-        item.style.cssText = 'background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%); border: 2px solid #22c55e;';
+        const g1 = lightenHex(baseColor, 0.85);
+        const g2 = lightenHex(baseColor, 0.70);
+        item.style.cssText = `background: linear-gradient(135deg, ${g1} 0%, ${g2} 100%); border: 2px solid ${baseColor};`;
       } else if (state === 'active') {
-        item.style.cssText = 'background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); border: 2px solid #f59e0b; box-shadow: 0 8px 25px rgba(245, 158, 11, 0.3);';
+        const g1 = lightenHex(baseColor, 0.80);
+        const g2 = lightenHex(baseColor, 0.60);
+        item.style.cssText = `background: linear-gradient(135deg, ${g1} 0%, ${g2} 100%); border: 2px solid ${baseColor}; box-shadow: 0 8px 25px ${toRgba(baseColor, 0.35)};`;
       } else {
-        item.style.cssText = 'background: #ffffff; border: 2px solid #e5e7eb;';
+        const g1 = lightenHex(baseColor, 0.95);
+        const g2 = lightenHex(baseColor, 0.90);
+        const border = lightenHex(baseColor, 0.75);
+        item.style.cssText = `background: linear-gradient(135deg, ${g1} 0%, ${g2} 100%); border: 2px solid ${border};`;
       }
       
       // Update icon
       const indicator = item.querySelector('.me-3');
       if (indicator) {
-        const bgColor = state === 'completed' ? '#22c55e' : state === 'active' ? '#3b82f6' : '#6b7280';
+        const bgColor = state === 'upcoming' ? lightenHex(baseColor, 0.35) : baseColor;
         indicator.style.cssText = `width: 40px; height: 40px; background: ${bgColor};`;
         indicator.innerHTML = `<i class="bi ${bucket.icon} text-white"></i>`;
       }
@@ -371,8 +447,7 @@ class Calculator {
         
         const badge = document.createElement('div');
         badge.className = `badge text-white px-3 py-2`;
-        badge.style.backgroundColor = 
-          (state === 'completed') ? '#22c55e' : (state === 'active') ? '#3b82f6' : '#6b7280';
+        badge.style.backgroundColor = state === 'upcoming' ? lightenHex(baseColor, 0.35) : baseColor;
         badge.textContent = label;
         
         content.appendChild(title);
@@ -384,9 +459,18 @@ class Calculator {
   
   displayTips() {
     const tipsContainer = document.getElementById('tipsContainer');
-    if (!tipsContainer || !this.calculation.tips) return;
-    
-    const tipsHTML = this.calculation.tips.map((tip, index) => `
+    if (!tipsContainer) return;
+    try {
+      const tips = (this.calculation && Array.isArray(this.calculation.tips)) ? this.calculation.tips : [];
+      console.debug('[Calculator] tips count:', tips.length, tips);
+      if (!tips.length) {
+        tipsContainer.classList.add('d-none');
+        tipsContainer.style.display = 'none';
+        tipsContainer.innerHTML = '';
+        return;
+      }
+      
+      const tipsHTML = tips.map((tip) => `
       <div class="col-md-6 mb-3">
         <div class="card h-100 border-${this.getPriorityColor(tip.priority)}">
           <div class="card-body">
@@ -395,24 +479,42 @@ class Calculator {
                 ${tip.priority.toUpperCase()}
               </div>
               <div class="flex-grow-1">
-                <h6 class="card-title">${tip.title}</h6>
-                <p class="card-text small text-muted">${tip.description}</p>
+                <h6 class="card-title text-body-emphasis">${tip.title}</h6>
+                <p class="card-text small text-body">${tip.description}</p>
                 <small class="text-success fw-bold">${tip.impact}</small>
               </div>
             </div>
           </div>
         </div>
       </div>
-    `).join('');
-    
-    tipsContainer.innerHTML = `
+      `).join('');
+      
+      tipsContainer.innerHTML = `
       <div class="col-12 mb-3">
         <h6 class="text-success">
-          <i class="bi bi-lightbulb me-2"></i>Personalized Tips for You
+          <i class="bi bi-lightbulb me-2"></i>Recommended Energy-Saving Tips
         </h6>
       </div>
       ${tipsHTML}
     `;
+      tipsContainer.classList.remove('d-none');
+      tipsContainer.style.display = '';
+
+      // Ensure dynamically added cards become visible despite global card fade-in
+      tipsContainer.querySelectorAll('.card').forEach(card => {
+        card.classList.add('animate-in');
+        card.style.opacity = '1';
+        card.style.transform = 'none';
+      });
+    } catch (err) {
+      console.error('[Calculator] displayTips error:', err);
+      tipsContainer.classList.remove('d-none');
+      tipsContainer.style.display = '';
+      tipsContainer.innerHTML = `
+        <div class="col-12">
+          <div class="alert alert-warning">Could not render tips.</div>
+        </div>`;
+    }
   }
   
   getPriorityColor(priority) {
@@ -441,7 +543,7 @@ class Calculator {
     
     try {
       // Collect all form data for saving
-      this.collectStepData();
+      this.collectAllData();
       
       const inputs = {
         electricity: this.formData.electricity || 0,
@@ -510,6 +612,8 @@ class Calculator {
     const tipsContainer = document.getElementById('tipsContainer');
     if (tipsContainer) {
       tipsContainer.innerHTML = '';
+      tipsContainer.classList.add('d-none');
+      tipsContainer.style.display = 'none';
     }
     
     // Reset save button

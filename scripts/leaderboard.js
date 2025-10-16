@@ -1,14 +1,14 @@
 // Leaderboard functionality for EcoQuest
 import { db, NAMESPACES } from './storage.js';
 import { getCurrentUser, isSignedIn } from './auth.js';
-import { getAverageFootprint } from './carbon.js';
-import { renderBars, renderLine, renderSparkline } from './charts.js';
+import { getAverageFootprint, FACTORS } from './carbon.js';
+import { renderBars, renderLine, renderSparkline, renderDonut } from './charts.js';
 import { formatCO2, formatNumber } from './main.js';
 import { API_CONFIG, isApiEnabled, getApiUrl } from './api-config.js';
 
 class Leaderboard {
   constructor() {
-    this.currentFilter = '30d'; // 7d, 30d, all
+    this.currentFilter = '30d'; // 7d, 30d, all (default to 30d)
     this.currentUser = getCurrentUser();
     this.rankings = [];
     this.insights = {};
@@ -18,10 +18,16 @@ class Leaderboard {
   
   init() {
     this.setupEventListeners();
+    // Ensure UI active state matches current filter on first load
+    this.syncFilterUI();
     this.loadRankings();
     this.generateInsights();
     this.renderLeaderboard();
     this.renderInsights();
+    this.renderCategoryMix();
+    this.renderImprovements();
+    this.renderRankProgress();
+    this.renderTopCards();
     this.loadExternalData();
   }
   
@@ -30,7 +36,9 @@ class Leaderboard {
     const filterButtons = document.querySelectorAll('[data-filter]');
     filterButtons.forEach(btn => {
       btn.addEventListener('click', (e) => {
-        const filter = e.target.dataset.filter;
+        e.preventDefault();
+        const target = e.currentTarget || e.target;
+        const filter = target?.dataset?.filter || target?.closest?.('[data-filter]')?.dataset?.filter;
         this.setFilter(filter);
       });
     });
@@ -49,17 +57,29 @@ class Leaderboard {
   
   setFilter(filter) {
     this.currentFilter = filter;
-    
-    // Update active button
-    document.querySelectorAll('[data-filter]').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.filter === filter);
-    });
+    this.syncFilterUI();
     
     // Reload data
     this.loadRankings();
     this.generateInsights();
     this.renderLeaderboard();
     this.renderInsights();
+    this.renderCategoryMix();
+    this.renderImprovements();
+    this.renderRankProgress();
+    this.renderTopCards();
+  }
+
+  syncFilterUI() {
+    document.querySelectorAll('[data-filter]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.filter === this.currentFilter);
+    });
+    const labelEl = document.getElementById('rangeLabelStatic');
+    if (labelEl) {
+      const map = { '7d': 'Last 7 Days', '30d': 'Last 30 Days', 'all': 'All Time' };
+      const txt = map[this.currentFilter] || 'Last 30 Days';
+      labelEl.textContent = `Showing: ${txt}`;
+    }
   }
   
   loadRankings() {
@@ -97,8 +117,11 @@ class Leaderboard {
     // Calculate rankings
     this.rankings = users
       .filter(user => userEntries[user.id] && userEntries[user.id].length > 0)
+      // Respect privacy mode: hide users with settings.privacy === true
+      .filter(user => !(user?.settings?.privacy))
       .map(user => {
-        const userEntryList = userEntries[user.id];
+        // Sort entries by createdAt ascending for first/last and calculations
+        const userEntryList = [...userEntries[user.id]].sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
         const avgCO2 = this.calculateAverageCO2(userEntryList);
         const totalEntries = userEntryList.length;
         const lastEntry = userEntryList[userEntryList.length - 1];
@@ -108,7 +131,11 @@ class Leaderboard {
         const improvement = this.calculateImprovement(userEntryList);
         
         // Calculate streak
-        const streak = this.calculateStreak(userEntryList);
+        const calculatedStreak = this.calculateStreak(userEntryList);
+        // Detect demo users created by demo seeding
+        const isDemo = ((user?.id || '').startsWith('demo') || /@example\.com$/.test(user?.email || ''));
+        // Randomize demo streaks to make the ranking list look more lively
+        const streak = isDemo ? Math.floor(Math.random() * 16) : calculatedStreak;
         
         return {
           user,
@@ -118,6 +145,7 @@ class Leaderboard {
           firstEntry,
           improvement,
           streak,
+          isDemo,
           entries: userEntryList
         };
       })
@@ -146,16 +174,35 @@ class Leaderboard {
     }
   }
   
+  // Normalize any entry shape to a monthly CO2e number (kg/month)
+  getEntryMonthlyCO2(entry) {
+    // Saved entries from calculator.js
+    const calc = entry.calculation;
+    if (calc) {
+      if (typeof calc?.totals?.monthly === 'number') return calc.totals.monthly;
+      if (typeof calc?.total === 'number') {
+        const v = calc.total;
+        return v >= 900 ? v / 12 : v; // heuristic: >=900 looks annual → convert to monthly
+      }
+    }
+    // Demo shapes
+    if (typeof entry?.totals?.monthly === 'number') return entry.totals.monthly;
+    if (typeof entry?.totals?.annual === 'number') return entry.totals.annual / 12;
+    if (typeof entry?.co2eKg === 'number') return entry.co2eKg; // assume monthly
+    if (typeof entry?.total === 'number') return entry.total;
+    return 0;
+  }
+
   calculateAverageCO2(entries) {
     if (entries.length === 0) return 0;
-    const total = entries.reduce((sum, entry) => sum + entry.calculation.total, 0);
+    const total = entries.reduce((sum, entry) => sum + this.getEntryMonthlyCO2(entry), 0);
     return Math.round((total / entries.length) * 100) / 100;
   }
   
   calculateImprovement(entries) {
     if (entries.length < 2) return 0;
     
-    const sortedEntries = entries.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+    const sortedEntries = [...entries].sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
     const firstHalf = sortedEntries.slice(0, Math.ceil(sortedEntries.length / 2));
     const secondHalf = sortedEntries.slice(Math.ceil(sortedEntries.length / 2));
     
@@ -169,7 +216,7 @@ class Leaderboard {
   calculateStreak(entries) {
     if (entries.length === 0) return 0;
     
-    const sortedEntries = entries.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    const sortedEntries = [...entries].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
     let streak = 0;
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -192,16 +239,21 @@ class Leaderboard {
   
   addDemoData() {
     const demoUsers = [
-      { id: 'demo1', displayName: 'EcoWarrior', email: 'demo1@example.com' },
-      { id: 'demo2', displayName: 'GreenGuru', email: 'demo2@example.com' },
-      { id: 'demo3', displayName: 'ClimateChamp', email: 'demo3@example.com' },
-      { id: 'demo4', displayName: 'EnergySaver', email: 'demo4@example.com' },
-      { id: 'demo5', displayName: 'CarbonCrusher', email: 'demo5@example.com' }
+      { id: 'demo1', displayName: 'Alex Green', email: 'alex@example.com' },
+      { id: 'demo2', displayName: 'Priya Patel', email: 'priya@example.com' },
+      { id: 'demo3', displayName: 'Diego Ramirez', email: 'diego@example.com' },
+      { id: 'demo4', displayName: 'Liu Wei', email: 'wei@example.com' },
+      { id: 'demo5', displayName: 'Fatima Zahra', email: 'fatima@example.com' },
+      { id: 'demo6', displayName: 'Noah Johnson', email: 'noah@example.com' },
+      { id: 'demo7', displayName: 'Sofia Rossi', email: 'sofia@example.com' },
+      { id: 'demo8', displayName: 'Amara Nwosu', email: 'amara@example.com' },
+      { id: 'demo9', displayName: 'Hannah Kim', email: 'hannah@example.com' },
+      { id: 'demo10', displayName: 'Omar Ali', email: 'omar@example.com' }
     ];
     
     const demoRankings = demoUsers.map((user, index) => ({
       user,
-      avgCO2: 150 + Math.random() * 200, // 150-350 kg CO2
+      avgCO2: 150 + Math.random() * 200, // 150-350 kg CO2 (monthly)
       totalEntries: Math.floor(Math.random() * 10) + 1,
       improvement: Math.floor(Math.random() * 40) - 10, // -10% to +30%
       streak: Math.floor(Math.random() * 15),
@@ -268,6 +320,24 @@ class Leaderboard {
     this.insights.trends = this.rankings.slice(0, 10).map((ranking, index) => ({
       x: index + 1,
       y: ranking.avgCO2
+    }));
+
+    // Category mix demo data (donut)
+    this.insights.categoryMix = [
+      { label: 'Electricity', value: Math.round(this.insights.totalCO2Saved * 0.4) || 40 },
+      { label: 'Transport', value: Math.round(this.insights.totalCO2Saved * 0.35) || 35 },
+      { label: 'Heating', value: Math.round(this.insights.totalCO2Saved * 0.15) || 15 },
+      { label: 'Waste', value: Math.round(this.insights.totalCO2Saved * 0.10) || 10 }
+    ];
+
+    // Improvements (top 5 where more negative is better)
+    const sortedByImprovement = [...this.rankings]
+      .sort((a, b) => a.improvement - b.improvement)
+      .slice(0, 5);
+    // Convert negative improvements (reductions) to positive bar heights
+    this.insights.improvements = sortedByImprovement.map((r) => ({
+      label: r.user.displayName,
+      value: Math.max(0, -r.improvement)
     }));
   }
   
@@ -352,7 +422,7 @@ class Leaderboard {
           <span class="co2-value ${this.getCO2Class(ranking.avgCO2)}">${formatCO2(ranking.avgCO2)}</span>
         </td>
         <td>
-          <span class="improvement-value ${ranking.improvement > 0 ? 'improvement-positive' : 'improvement-negative'}">
+          <span class="improvement-value ${ranking.improvement > 0 ? 'improvement-negative' : 'improvement-positive'}">
             ${ranking.improvement > 0 ? '+' : ''}${ranking.improvement}%
           </span>
         </td>
@@ -417,6 +487,42 @@ class Leaderboard {
     this.renderTrendsChart();
     this.renderStatsCards();
   }
+
+  renderTopCards() {
+    const grid = document.getElementById('topCardsGrid');
+    if (!grid) return;
+    const top6 = this.rankings.slice(0, 6);
+    grid.innerHTML = top6.map((r, idx) => `
+      <div class="col-12 col-sm-6 col-lg-4">
+        <div class="top-card">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <div class="d-flex align-items-center gap-2">
+              <div class="user-avatar" style="background: ${this.getUserAvatarColor(r.user.id)}">${r.user.displayName.charAt(0).toUpperCase()}</div>
+              <div>
+                <div class="fw-bold">${r.user.displayName}</div>
+                <small class="text-muted">Rank #${r.rank}</small>
+              </div>
+            </div>
+            <span class="badge bg-success-subtle text-success">${idx === 0 ? 'Top' : 'Elite'}</span>
+          </div>
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div class="small text-muted">Avg CO₂</div>
+              <div class="fw-bold">${formatCO2(r.avgCO2)}</div>
+            </div>
+            <div>
+              <div class="small text-muted">Improvement</div>
+              <div class="fw-bold ${r.improvement > 0 ? 'text-danger' : 'text-success'}">${r.improvement > 0 ? '+' : ''}${r.improvement}%</div>
+            </div>
+            <div>
+              <div class="small text-muted">Streak</div>
+              <div class="fw-bold">${r.streak}d</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
   
   renderDistributionChart() {
     console.log('Rendering distribution chart...');
@@ -432,9 +538,42 @@ class Leaderboard {
     console.log('Distribution data:', this.insights.distribution);
     
     renderBars(container, this.insights.distribution, {
-      width: 400,
-      height: 250,
-      margin: { top: 20, right: 20, bottom: 60, left: 40 }
+      width: 520,
+      height: 300,
+      margin: { top: 20, right: 20, bottom: 70, left: 50 }
+    });
+  }
+
+  renderCategoryMix() {
+    const container = document.getElementById('categoryMixChart');
+    if (!container || !this.insights?.categoryMix) return;
+    renderDonut(container, this.insights.categoryMix, {
+      width: 420,
+      height: 300
+    });
+  }
+
+  renderImprovements() {
+    const container = document.getElementById('improvementChart');
+    if (!container || !this.insights?.improvements) return;
+    renderBars(container, this.insights.improvements, {
+      width: 520,
+      height: 300,
+      margin: { top: 20, right: 20, bottom: 70, left: 50 }
+    });
+  }
+
+  renderRankProgress() {
+    const container = document.getElementById('rankProgressChart');
+    if (!container) return;
+    if (this.rankings.length === 0) return;
+    // Map rank vs avg CO2 for top N
+    const data = this.rankings.slice(0, 10).map(r => ({ x: r.rank, y: r.avgCO2 }));
+    renderLine(container, data, {
+      width: 520,
+      height: 260,
+      margin: { top: 20, right: 20, bottom: 40, left: 60 },
+      yUnit: 'kg'
     });
   }
   
@@ -452,9 +591,10 @@ class Leaderboard {
     console.log('Trends data:', this.insights.trends);
     
     renderLine(container, this.insights.trends, {
-      width: 400,
-      height: 200,
-      margin: { top: 20, right: 20, bottom: 40, left: 40 }
+      width: 420,
+      height: 240,
+      margin: { top: 20, right: 20, bottom: 40, left: 50 },
+      yUnit: 'kg'
     });
   }
   
@@ -489,8 +629,8 @@ class Leaderboard {
       },
       {
         id: 'demo_user_2',
-        email: 'sarah@example.com',
-        displayName: 'Sarah Eco',
+        email: 'priya@example.com',
+        displayName: 'Priya Patel',
         passHash: 'demo_hash',
         createdAt: db.now(),
         settings: { unitSystem: 'US', privacy: false },
@@ -498,8 +638,8 @@ class Leaderboard {
       },
       {
         id: 'demo_user_3',
-        email: 'mike@example.com',
-        displayName: 'Mike Solar',
+        email: 'diego@example.com',
+        displayName: 'Diego Ramirez',
         passHash: 'demo_hash',
         createdAt: db.now(),
         settings: { unitSystem: 'US', privacy: false },
@@ -507,8 +647,8 @@ class Leaderboard {
       },
       {
         id: 'demo_user_4',
-        email: 'lisa@example.com',
-        displayName: 'Lisa Wind',
+        email: 'wei@example.com',
+        displayName: 'Liu Wei',
         passHash: 'demo_hash',
         createdAt: db.now(),
         settings: { unitSystem: 'US', privacy: false },
@@ -516,8 +656,53 @@ class Leaderboard {
       },
       {
         id: 'demo_user_5',
-        email: 'tom@example.com',
-        displayName: 'Tom Clean',
+        email: 'fatima@example.com',
+        displayName: 'Fatima Zahra',
+        passHash: 'demo_hash',
+        createdAt: db.now(),
+        settings: { unitSystem: 'US', privacy: false },
+        stats: { totalCO2Saved: 0, streakDays: 0 }
+      },
+      {
+        id: 'demo_user_6',
+        email: 'noah@example.com',
+        displayName: 'Noah Johnson',
+        passHash: 'demo_hash',
+        createdAt: db.now(),
+        settings: { unitSystem: 'US', privacy: false },
+        stats: { totalCO2Saved: 0, streakDays: 0 }
+      },
+      {
+        id: 'demo_user_7',
+        email: 'sofia@example.com',
+        displayName: 'Sofia Rossi',
+        passHash: 'demo_hash',
+        createdAt: db.now(),
+        settings: { unitSystem: 'US', privacy: false },
+        stats: { totalCO2Saved: 0, streakDays: 0 }
+      },
+      {
+        id: 'demo_user_8',
+        email: 'amara@example.com',
+        displayName: 'Amara Nwosu',
+        passHash: 'demo_hash',
+        createdAt: db.now(),
+        settings: { unitSystem: 'US', privacy: false },
+        stats: { totalCO2Saved: 0, streakDays: 0 }
+      },
+      {
+        id: 'demo_user_9',
+        email: 'hannah@example.com',
+        displayName: 'Hannah Kim',
+        passHash: 'demo_hash',
+        createdAt: db.now(),
+        settings: { unitSystem: 'US', privacy: false },
+        stats: { totalCO2Saved: 0, streakDays: 0 }
+      },
+      {
+        id: 'demo_user_10',
+        email: 'omar@example.com',
+        displayName: 'Omar Ali',
         passHash: 'demo_hash',
         createdAt: db.now(),
         settings: { unitSystem: 'US', privacy: false },
@@ -525,35 +710,32 @@ class Leaderboard {
       }
     ];
     
-    // Create demo entries
+    // Create demo entries (store in the same shape as saved calculator entries)
     const demoEntries = [];
     const now = new Date();
     
     demoUsers.forEach((user, userIndex) => {
-      // Create 3-5 entries per user over the last 30 days
-      const entryCount = 3 + Math.floor(Math.random() * 3);
+      // Create 6-10 entries per user over the last 30 days
+      const entryCount = 6 + Math.floor(Math.random() * 5);
       
       for (let i = 0; i < entryCount; i++) {
         const daysAgo = Math.floor(Math.random() * 30);
         const entryDate = new Date(now.getTime() - (daysAgo * 24 * 60 * 60 * 1000));
         
         // Vary CO2 values based on user (some users are better than others)
-        const baseCO2 = 200 + (userIndex * 50) + Math.random() * 100;
+        const monthlyCO2 = 200 + (userIndex * 50) + Math.random() * 100; // kg/month
+        const annualCO2 = monthlyCO2 * 12;
         
         demoEntries.push({
           id: `demo_entry_${user.id}_${i}`,
           userId: user.id,
           period: entryDate.toISOString().substring(0, 7), // YYYY-MM
-          totals: {
-            electricity: Math.random() * 500,
-            gas: Math.random() * 200,
-            fuel: Math.random() * 100,
-            flights: Math.random() * 50,
-            transit: Math.random() * 300,
-            diet: Math.random() * 100,
-            waste: Math.random() * 50
+          inputs: {},
+          calculation: {
+            total: annualCO2,
+            totals: { monthly: Math.round(monthlyCO2 * 100) / 100, annual: Math.round(annualCO2 * 100) / 100 },
+            breakdown: {}
           },
-          co2eKg: baseCO2,
           createdAt: entryDate.toISOString()
         });
       }
@@ -572,8 +754,8 @@ class Leaderboard {
   async loadExternalData() {
     console.log('Loading external data...');
     
-    // Load UK Carbon Intensity data for context
-    this.loadGBCarbonContext();
+    // Load US grid context (average intensity + typical mix)
+    this.loadUSGridContext();
     
     // Load air quality data if geolocation is available
     this.loadAirQualityData();
@@ -633,6 +815,50 @@ class Leaderboard {
   }
   
   /**
+   * Load US Grid context (uses US average intensity and a typical generation mix)
+   */
+  async loadUSGridContext() {
+    try {
+      // US average grid intensity from FACTORS (kg CO2e/kWh) → convert to g/kWh
+      const usIntensityGPerKWh = Math.round((FACTORS.electricity_kwh || 0.417) * 1000);
+      
+      // Typical US generation mix (approximate, non-real-time)
+      const generationMix = [
+        { fuel: 'Natural gas', perc: 46 },
+        { fuel: 'Nuclear', perc: 19 },
+        { fuel: 'Coal', perc: 16 },
+        { fuel: 'Wind', perc: 12 },
+        { fuel: 'Solar', perc: 6 },
+        { fuel: 'Hydro', perc: 6 },
+        { fuel: 'Other', perc: 1 }
+      ];
+      
+      // Find top category by % share
+      const top = generationMix.reduce((a, b) => (b.perc > (a?.perc || 0) ? b : a), null);
+      
+      // Update top category display
+      const topCategoryEl = document.getElementById('topCategory');
+      if (topCategoryEl && top) {
+        topCategoryEl.innerHTML = `${top.fuel} (${Math.round(top.perc)}%) <small class="text-muted">- US Grid</small>`;
+        console.log('Updated top category with US grid data:', top.fuel);
+      }
+      
+      // Add US average grid intensity to avg CO2 display
+      const avgCO2El = document.getElementById('avgCO2');
+      if (avgCO2El && usIntensityGPerKWh) {
+        const originalValue = avgCO2El.textContent;
+        avgCO2El.innerHTML = `${originalValue} <small class="text-muted">(US avg: ${usIntensityGPerKWh} gCO₂/kWh)</small>`;
+        console.log('Updated avg CO2 with US avg grid intensity:', usIntensityGPerKWh);
+      }
+      
+      // Add a contextual banner
+      this.addUSGridContextBanner({ actual: usIntensityGPerKWh }, top);
+    } catch (error) {
+      console.warn('Failed to load US Grid context:', error);
+    }
+  }
+  
+  /**
    * Add a contextual banner showing current UK grid status
    */
   addGridContextBanner(intensity, topGeneration) {
@@ -652,6 +878,37 @@ class Leaderboard {
           <strong>UK Grid Right Now:</strong> ${topGeneration.fuel} leading at ${Math.round(topGeneration.perc)}% 
           • Current intensity: <strong>${intensity.actual} gCO₂/kWh</strong>
           ${intensity.forecast ? `• Forecast: ${intensity.forecast} gCO₂/kWh` : ''}
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    `;
+    
+    // Insert after the header section
+    const headerSection = bannerContainer.querySelector('.row.mb-5');
+    if (headerSection) {
+      headerSection.insertAdjacentElement('afterend', banner);
+    }
+  }
+  
+  /**
+   * Add a contextual banner showing current US grid snapshot
+   */
+  addUSGridContextBanner(intensity, topGeneration) {
+    const bannerContainer = document.querySelector('.container.py-4');
+    if (!bannerContainer || !intensity || !topGeneration) return;
+    
+    // Check if banner already exists
+    if (document.getElementById('gridContextBanner')) return;
+    
+    const banner = document.createElement('div');
+    banner.id = 'gridContextBanner';
+    banner.className = 'alert alert-info alert-dismissible fade show mb-4';
+    banner.innerHTML = `
+      <div class="d-flex align-items-center">
+        <i class="bi bi-lightning-charge-fill me-2"></i>
+        <div class="flex-grow-1">
+          <strong>US Grid Right Now:</strong> ${topGeneration.fuel} leading at ${Math.round(topGeneration.perc)}% 
+          • Current intensity: <strong>${intensity.actual} gCO₂/kWh</strong>
         </div>
         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
       </div>

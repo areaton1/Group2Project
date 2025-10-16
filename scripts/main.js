@@ -11,6 +11,7 @@ function init() {
   updateStats();
   setupEventListeners();
   updateSessionActivity();
+  maybeShowDailyReminder();
   console.log('EcoQuest initialized successfully');
 }
 
@@ -104,6 +105,28 @@ function setupEventListeners() {
   const themeToggle = document.getElementById('themeToggle');
   if (themeToggle) {
     themeToggle.addEventListener('click', toggleTheme);
+  }
+}
+
+/**
+ * In-app daily reminder toast driven by user setting (notifications)
+ */
+function maybeShowDailyReminder() {
+  try {
+    if (!isSignedIn()) return;
+    const user = getCurrentUser();
+    if (!user?.settings?.notifications) return; // respect user choice
+    
+    const key = `ecoquest.lastReminder.${user.id}`;
+    const last = localStorage.getItem(key);
+    const today = new Date();
+    const todayKey = today.toISOString().slice(0,10);
+    if (last === todayKey) return; // already shown today
+    
+    showToast('Daily tip: log a new calculation or play a game today!', 'info');
+    localStorage.setItem(key, todayKey);
+  } catch (e) {
+    // noop
   }
 }
 

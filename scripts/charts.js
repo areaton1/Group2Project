@@ -97,8 +97,14 @@ export class ChartRenderer {
     const yMin = Math.min(...yValues);
     const yMax = Math.max(...yValues);
     
-    const xScale = (x - xMin) => ((x - xMin) / (xMax - xMin)) * chartWidth;
-    const yScale = (y - yMin) => ((yMax - y) / (yMax - yMin)) * chartHeight;
+    // Prevent divide-by-zero for constant domains
+    const safeXMin = xMin;
+    const safeXMax = xMax === xMin ? xMin + 1 : xMax;
+    const safeYMin = yMin;
+    const safeYMax = yMax === yMin ? yMin + 1 : yMax;
+    
+    const xScale = (x) => ((x - safeXMin) / (safeXMax - safeXMin)) * chartWidth;
+    const yScale = (y) => ((safeYMax - y) / (safeYMax - safeYMin)) * chartHeight;
     
     const points = data.map(d => 
       `${xScale(d.x) + margin.left},${yScale(d.y) + margin.top}`
@@ -115,7 +121,7 @@ export class ChartRenderer {
         
         <!-- Grid lines -->
         <g class="grid">
-          ${this.generateGridLines(xMin, xMax, yMin, yMax, xScale, yScale, margin, chartWidth, chartHeight)}
+          ${this.generateGridLines(safeXMin, safeXMax, safeYMin, safeYMax, xScale, yScale, margin, chartWidth, chartHeight)}
         </g>
         
         <!-- Area under line -->
@@ -182,11 +188,13 @@ export class ChartRenderer {
     const chartHeight = height - margin.top - margin.bottom;
     
     const maxValue = Math.max(...data.map(d => d.value));
+    const safeMax = Math.max(1, maxValue);
     const barWidth = chartWidth / data.length * 0.8;
     const barSpacing = chartWidth / data.length * 0.2;
     
     const bars = data.map((item, index) => {
-      const barHeight = (item.value / maxValue) * chartHeight;
+      const clampedValue = Math.max(0, item.value);
+      const barHeight = (clampedValue / safeMax) * chartHeight;
       const x = margin.left + index * (barWidth + barSpacing) + barSpacing / 2;
       const y = margin.top + chartHeight - barHeight;
       
@@ -194,7 +202,7 @@ export class ChartRenderer {
         x, y, width: barWidth, height: barHeight,
         color: item.color || colors[index % colors.length],
         label: item.label,
-        value: item.value
+        value: clampedValue
       };
     });
     
@@ -202,7 +210,7 @@ export class ChartRenderer {
       <svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" class="chart-svg">
         <!-- Grid lines -->
         <g class="grid">
-          ${this.generateBarGridLines(maxValue, margin, chartWidth, chartHeight)}
+          ${this.generateBarGridLines(safeMax, margin, chartWidth, chartHeight)}
         </g>
         
         <!-- Bars -->
@@ -228,9 +236,8 @@ export class ChartRenderer {
         <!-- Labels -->
         <g class="labels">
           ${bars.map((bar, index) => `
-            <text x="${bar.x + bar.width/2}" y="${height - 10}" 
-                  text-anchor="middle" class="small text-muted" 
-                  transform="rotate(-45, ${bar.x + bar.width/2}, ${height - 10})">
+            <text x="${bar.x + bar.width/2}" y="${height - 18}" 
+                  text-anchor="middle" class="small text-muted">
               ${bar.label}
             </text>
           `).join('')}
